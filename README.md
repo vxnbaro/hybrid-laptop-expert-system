@@ -1,5 +1,19 @@
 # Hệ chuyên gia lai tư vấn lựa chọn laptop
 
+## P05 · Tư vấn qua Python
+
+Chạy ở gốc repo với SWI-Prolog trên PATH và Python có NumPy, SciPy, scikit-fuzzy. Ví dụ lập trình, 20 triệu, tối đa 1.85 kg, tải Nặng.
+
+```powershell
+python -B -c "from src.recommendation import recommend; r=recommend('lap_trinh_ai',20,1.85,'heavy'); print(r['status'],r.get('error'),[(x['laptop_id'],x['score']) for x in r.get('recommendations',[])])"
+python -B src/validate_dataset.py
+python -B -m unittest discover -s tests
+```
+
+[Thiết kế](docs/P05-Fuzzy-Logic/01-Fuzzy-Design.md) · [API và vết chạy](docs/P05-Fuzzy-Logic/02-Hybrid-Integration.md) · [Kiểm chứng và giới hạn](docs/P05-Fuzzy-Logic/03-Fuzzy-Validation.md)
+
+P04 chọn ứng viên trước khi P05 tính điểm trên dữ liệu tổng hợp. Giao diện Streamlit MVP chưa kết nối API này.
+
 ## P04 · Suy diễn tiến bằng SWI-Prolog
 
 Chạy tại gốc dự án trong PowerShell. Lệnh đầu in số ứng viên mặc định (9). Lệnh sau xuất JSON gồm cả dữ kiện, vết suy diễn và lý do loại.
