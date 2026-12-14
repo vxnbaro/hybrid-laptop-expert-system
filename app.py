@@ -43,7 +43,8 @@ def value(field, number):
     if field in ("gpu_type", "required_gpu_type"):
         return {"dedicated": "rời", "integrated": "tích hợp"}[number]
     if field == "weight_kg":
-        return f"{number:.2f} kg"
+        whole, _, fraction = str(number).partition(".")
+        return f"{whole}.{fraction.ljust(2, '0')} kg"
     if field in ("ram_gb", "ssd_gb", "min_ram_gb", "min_ssd_gb"):
         return f"{number} GB"
     if field in ("srgb_pct", "min_srgb_pct"):
@@ -102,7 +103,7 @@ def laptop_card(rank, item, fact):
     st.badge(f"Hạng {rank}  ·  {item['laptop_id']}", color="blue")
     st.subheader(fact["model"], anchor=False)
     st.metric("Điểm phù hợp", f"{item['score']:.2f}/100")
-    st.markdown(f"**{value('price_vnd', fact['price_vnd'])}** · {fact['weight_kg']:.2f} kg")
+    st.markdown(f"**{value('price_vnd', fact['price_vnd'])}** · {value('weight_kg', fact['weight_kg'])}")
     st.markdown(f"RAM **{fact['ram_gb']} GB** · SSD **{fact['ssd_gb']} GB**  \n"
                 f"CPU {fact['cpu']} · GPU {fact['gpu']} ({value('gpu_type', fact['gpu_type'])})  \n"
                 f"sRGB {fact['srgb_pct']}% · Pin {fact['battery_hours']:g} giờ  \n"

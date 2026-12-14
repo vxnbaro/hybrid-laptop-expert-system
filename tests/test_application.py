@@ -1,12 +1,14 @@
 """P06. Compare the rendered Streamlit tree with live P05 responses."""
 import copy
+import json
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
-from src.recommendation import integrate, recommend
+from src.recommendation import ENGINE, integrate, recommend
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
 PURPOSE = {"van_phong": "Văn phòng / Học tập",
@@ -182,3 +184,45 @@ class ApplicationTests(unittest.TestCase):
                 self.assertFalse(app.expander)
                 self.assertFalse(app.metric)
         self.check_live(app.run(), DEFAULT, [11, 12, 21])
+
+    def test_weight_precision_in_explanations_and_cards(self):
+        root = Path(APP).parent
+        catalog = (root / "data/laptops.csv").read_text(encoding="utf-8")
+        original = ",1.15,13,60"
+        self.assertEqual(catalog.count(original), 1)
+        with tempfile.NamedTemporaryFile(dir=root, suffix=".csv", delete=False) as stream:
+            fixture = Path(stream.name)
+        self.addCleanup(fixture.unlink)
+        path = json.dumps(fixture.as_posix(), ensure_ascii=False)
+        app = open_app()
+
+        for weight, limit, accepted in (
+                ("1.1500000000000001", "1.15", False),
+                ("1.1499999999999997", "1.15", True),
+                ("1.15", "1.60", True)):
+            with self.subTest(weight=weight, limit=limit):
+                fixture.write_text(catalog.replace(original, f",{weight},13,60"), encoding="utf-8")
+                goal = ("set_stream(user_output,encoding(utf8)),"
+                        f"knowledge_base:load_facts({path},F),"
+                        f"inference_engine:context_for(lap_trinh_ai,18,{limit},light,C),"
+                        "inference_engine:infer_snapshot(C,F,R),"
+                        "inference_engine:json_write_dict(current_output,R,[width(0)])")
+                # Redirect only the Prolog entry goal to load the isolated CSV fixture.
+                command = ["swipl", "-q", "-s", str(ENGINE), "-g", goal, "-t", "halt"]
+                with patch("src.recommendation.COMMAND", command):
+                    change(app, "lap_trinh_ai", 18, float(limit), "light")
+                self.assertFalse(app.exception)
+                self.assertFalse(app.error)
+                if accepted:
+                    block = next(b for b in app.expander if b.label.startswith("Vì sao đề xuất SYN-010"))
+                    explanation = text(block)
+                else:
+                    self.assertIn("Không có máy đủ điều kiện", app.info[0].value)
+                    rejected = text(app.expander[-1])
+                    explanation = rejected.split("**SYN-010", 1)[1].split("**SYN-", 1)[0]
+                status = "Đạt" if accepted else "Không đạt"
+                expected = f"Trọng lượng · {weight} kg · yêu cầu ≤ {limit} kg · {status}"
+                weight_line = next(line for line in explanation.splitlines() if "Trọng lượng ·" in line)
+                self.assertTrue(weight_line.endswith(expected), weight_line)
+                if accepted:
+                    self.assertIn(f"**18.000.000 VNĐ** · {weight} kg", [m.value for m in app.markdown])

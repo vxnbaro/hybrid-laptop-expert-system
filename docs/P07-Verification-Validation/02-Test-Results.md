@@ -56,3 +56,29 @@ Bắt đầu kiểm bằng `py -3.13 -B -X utf8 .agent/P07-Codex-browser.py <pyt
 PM tạo bản archive độc lập ngoài repo chính, chép đúng ba module nguồn và tests/test_system.py cuối cùng, xác minh SHA-256. Bộ unittest đầy đủ đạt 50/50 trong 237,848 giây, exit 0, không sửa bài baseline. Chrome thực tế chạy kịch bản Codex trên bản sao với CSS D31; hai context 1280×902 sáng và 375×824 tối, 13 lượt đối chiếu, sát biên 15/15,5 triệu và 1,15/1,20 kg, chuyển workload/purpose, mở/đóng trace, refresh, không tràn ngang, exit 0 (86,449 giây). Lỗi quyền chỉ thuộc môi trường sandbox Codex; PM kiểm lại trên môi trường máy chủ được Owner cho phép. Hai thư mục fixture rỗng do P07 tạo đã được PM dọn bằng thao tác không đệ quy, không sửa quyền hệ thống.
 
 PM trước sửa kiểm 75 phiên/1.800 phân loại/8.088 điều kiện và oracle fuzzy 432 ca (72 cấu hình theo workload + 360 điểm ngẫu nhiên), sai lệch lớn nhất 1,6697754290362354e-12, cùng 12 phiên API xếp hạng. Trên bản sửa kiểm thêm bốn lỗi và biến thể, pass giả với RAM/SSD/cân nặng/giá, lý do thiếu và hiệu năng sai bảng. Dữ liệu chuẩn không sửa. PM thử cài dependency mới trong venv tạm từ PyPI chính thức, bị timeout 180 giây: BLOCKED; không đồng nhất với việc kiểm venv có sẵn. Xem quyết định [nghiệm thu cuối](04-Final-Acceptance.md).
+
+## Review tích hợp sau D33 — bằng chứng bổ sung
+
+- Baseline đã công bố là bd24ed9. UI mới chỉ thay CSS; cấu hình Streamlit giống HEAD. Archive baseline cộng CSS đạt 50/50 unittest trong 240,224 giây, exit 0, nhưng kiểm khám phá phát hiện lỗi hiển thị trọng lượng dưới đây. Không dùng kết quả này thay cho hồi quy của bản sửa.
+- B07: tạo venv Python 3.12.10 mới, không dùng site-packages của D18. uv offline không có scikit-fuzzy trong cache (exit 1); uv online với PyPI chính thức, `uv --no-config pip install --python <venv-python> --index-url https://pypi.org/simple -r requirements.txt` exit 0. `pip check`, validator 24/0, SWI 24 facts, API mặc định 9 máy đạt và Top 011/012/021, Streamlit health HTTP 200 đều PASS. Phiên bản năm gói trùng môi trường đã ghi ở đầu báo cáo. Không đổi requirements, Python toàn hệ thống hay SWI. Server và venv tạm đã đóng/dọn. B07 được đóng cho môi trường Windows này; không đảm bảo cài ở mọi máy hoặc mọi phiên bản không khóa.
+
+| Finding tích hợp | Bằng chứng và khắc phục |
+|---|---|
+| P07-UI-BUG-01 | PM dùng archive riêng, đặt cân nặng SYN-010 là 1.1500000000000001 kg, lọc lập trình 18 triệu, tối đa 1.15 kg, tải Nhẹ. API loại đúng; AppTest hiện "1.15 kg · yêu cầu ≤ 1.15 kg · Không đạt". Nguyên nhân `.2f` ở cả value() và card. Codex dùng chuỗi round-trip, đệm ít nhất hai chữ số thập phân, dùng chung formatter cho thẻ và evidence. Không đổi engine, dữ liệu chuẩn hay ngưỡng. |
+| Hồi quy mới | `test_weight_precision_in_explanations_and_cards` thực hiện SWI trên fixture CSV riêng qua API thật, kiểm 1.1500000000000001 (loại), 1.1499999999999997 (đạt), 1.15 với ngưỡng 1.60 (đạt). Trước sửa 2/3 subtest FAIL; sau sửa 3/3 PASS, 24,783 giây, exit 0. Full suite Codex 45/51, sáu bài baseline bị quyền thư mục tạm (12 lỗi runner), không có assertion failure. |
+
+Các bằng chứng trên là lịch sử của từng lượt kiểm, không thay thế quyết định nghiệm thu ứng viên tích hợp cuối.
+
+## Nghiệm thu bản tích hợp — D34
+
+PM kiểm archive bd24ed9 cộng đúng app.py, assets/style.css và tests/test_application.py sau sửa; .streamlit/config.toml trùng HEAD. AST xác nhận bốn AppTest cũ không đổi, chỉ thêm một phương thức; trong app chỉ đổi value() và laptop_card(), bốn đầu vào và phần điều phối giữ nguyên. 39 liên kết README/P07 hợp lệ. Hash SHA-256 của app, CSS, test và config được ghi ở log local, khớp ứng viên.
+
+| Kiểm chứng | Kết quả cuối |
+|---|---|
+| Full suite `python -B -X utf8 -m unittest discover -s tests -v` | PASS 51/51, 499,789 giây, exit 0; gồm 5 AppTest. Sáu phương thức bị quyền sandbox Codex đều PASS khi PM chạy độc lập. Lượt chạy song song trước đó timeout 420 giây; không tính là PASS. |
+| Chrome 158 · oracle dữ liệu và luật độc lập | 22 lượt trạng thái thành công (7 + 7 + 8 qua ba lượt kiểm, gồm ca lặp để xác nhận trạng thái phiên, không phải 22 tổ hợp duy nhất). Gaming 24,5 triệu/2,20 kg/Nhẹ: 5 đạt, 020/016/015. Văn phòng 11 triệu/1,50 kg/Vừa: 2 đạt, 003/002. Đồ họa 23,5 triệu/1,40 kg/Nặng: 5 đạt, 012/021/009. Văn phòng 26 triệu/1,60 kg/Nhẹ: 12 đạt, 010/012/019. Đổi liên tiếp input, mở trace theo điểm oracle và workload, giữ trạng thái hai context độc lập. |
+| CSS sáng/tối | PASS 10/10 quan sát 320, 420, 677, 980, 1380 px mỗi theme; không tràn ngang tài liệu/vùng chính/cột; ở 320/420 px xếp dọc; computed color đúng theme. PM xem ảnh desktop, mobile, lỗi và ca sát ngưỡng. |
+| Lỗi runtime và phục hồi | CSV fixture SYN-010 mất precision bị từ chối; Chrome hiển thị lỗi suy diễn, không còn metric/expander cũ, không lộ traceback. Khôi phục CSV và đổi workload trả đúng top 010/012/019. Không sửa CSV chính. |
+| Hiển thị sát ngưỡng | Chrome xác nhận 1.1500000000000001 bị loại tại 1.15 và lý do có đủ chữ số; 1.1499999999999997 đạt, card và trace cùng dữ kiện; khôi phục 1.15 đạt. Tải lại về mặc định và phiên khác giữ trạng thái. Lượt kiểm phần cuối exit 0, 56,219 giây, server đã đóng. |
+
+Hai lượt Chrome đầu của ứng viên cuối dừng vì kịch bản kiểm thử: sidebar mobile phủ expander và đọc nội dung DOM trước khi reason hiển thị. Đã đóng sidebar đúng thao tác, chờ reason hiển thị thực và kiểm tiếp phần còn thiếu trên cùng ứng viên; không biến exit 1 thành PASS toàn lượt. Lượt kiểm trước bản sửa cũng có lỗi mã hóa tiếng Việt của PowerShell, đã chạy script UTF-8 trên đĩa. Không phát hiện finding sản phẩm khác trong các mẫu kiểm. Log local: P07-integrated-final-unittest-retry.log, P07-integrated-final-chrome.log, P07-integrated-final-chrome-retry.log, P07-integrated-final-precision-chrome.log. Các ảnh, script, log và hồ sơ agent không công bố.

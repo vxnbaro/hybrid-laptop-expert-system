@@ -1,5 +1,7 @@
 # P07 · Hồ sơ nghiệm thu cuối cùng
 
+**Trạng thái hiện hành: ACCEPTED — D34, phiên bản tích hợp cuối.** Quyết định và bằng chứng bổ sung ở cuối tài liệu. Các trạng thái PARTIAL/BLOCKED bên dưới thuộc các lượt lịch sử, không phải cổng còn mở.
+
 **Trạng thái Codex: PARTIAL.** Hai finding và các biến thể đã tái lập có kiểm hồi quy trên mốc `09464cbebab84730401bec5c129ccd00597126a1` và trên bản sửa. Project Manager thực hiện review và quyết định nghiệm thu.
 
 | Cổng kiểm tra | Trạng thái ứng viên | Bằng chứng đối chiếu |
@@ -33,3 +35,18 @@ PM có thể dùng [ma trận ca kiểm](01-Test-Cases.md), [kết quả](02-Tes
 Kết luận giới hạn: chấp nhận bản demo đã kiểm trên Windows, Python 3.12.10 và venv D18. Không suy ra toàn bộ miền đầu vào đều đúng, dữ liệu thị trường đã xác thực, hệ thống hết lỗi hoặc sẵn sàng production. Giữ nguyên 24 facts synthetic, 7 luật cứng, 81 luật mờ, kiến trúc P03–P06 và giao diện baseline D31. Các sửa UI riêng cần nghiệm thu riêng.
 
 Danh sách công bố theo D20: README, ba module sửa lỗi, tests/test_system.py và bốn tài liệu P07. Log, ảnh, các PDF gốc, thư mục học tập và harness local không công bố. Bằng chứng PM local: .agent/P07-PM-final-unittest.log, .agent/P07-PM-candidate-regression.log và .agent/P07-PM-candidate-chrome.log.
+
+## Quyết định Project Manager — D34, 14/12/2026
+
+**TASK-UI-01 và phiên bản tích hợp P07: ACCEPTED** trong phạm vi Rapid Prototype. Không mở lại các nội dung đã được D33 chứng minh. Baseline bd24ed9 cộng CSS mới và bản sửa formatter trọng lượng đã kiểm thử độc lập.
+
+| Cổng còn lại | Trạng thái | Bằng chứng |
+|---|---|---|
+| B07 · cài mới dependency | PASS · CLOSED | Venv mới Python 3.12.10; uv online PyPI exit 0; pip check, validator 24/0, SWI 24 facts, API mặc định và Streamlit health PASS. Không đổi requirements. |
+| P07-UI-BUG-01 | PASS | Codex tái lập 2 subtest FAIL trước sửa, 3/3 PASS sau sửa; PM kiểm Chrome cả hai phía và đúng ngưỡng. Giữ độ chính xác ở card và lý do. |
+| Toàn bộ hồi quy trên bản tích hợp | PASS | 51/51, 499,789 giây, exit 0. Lượt Codex 45/51 do quyền temp và lượt PM đồng thời timeout 420 giây là bằng chứng lịch sử, không phải PASS. |
+| Chrome tích hợp, tương tác mới, lỗi và phục hồi | PASS | 22 lượt đối chiếu trạng thái thành công qua các lượt trên ứng viên, 10 quan sát responsive/theme, hai context, trace, reload, CSV lỗi và khôi phục. Lượt cuối kiểm phần còn thiếu exit 0. Xem chi tiết [kết quả](02-Test-Results.md). |
+| Bảo toàn phạm vi và tài liệu | PASS | 4 input không đổi, 24 synthetic, KB/Prolog/fuzzy/requirements/config không đổi; bốn test AppTest cũ giữ nguyên, chỉ thêm hồi quy; 39 liên kết README/P07 hợp lệ. |
+| Chuyên gia, người dùng cuối, thiết bị vật lý, screen reader, browser/OS khác, tải lớn | NOT_TESTED | Không suy rộng các mẫu Chrome Windows và venv mới sang mọi môi trường. |
+
+PM chấp nhận bản demo sau khi kiểm đủ các cổng bổ sung. Không khẳng định hệ thống hết mọi lỗi, dữ liệu thị trường được thẩm định hoặc sẵn sàng thương mại. UI giữ Minimal Dashboard. Chỉ công bố app.py, assets/style.css, tests/test_application.py và bốn Markdown P07 theo D20. Không đưa các thư mục học tập, script/log/ảnh cục bộ hoặc Agent Harness vào Git.
