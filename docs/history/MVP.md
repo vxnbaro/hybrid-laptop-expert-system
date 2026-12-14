@@ -1,6 +1,6 @@
 # Hồ sơ ứng dụng MVP v1.0
 
-Bản lưu của phần MVP trong README tại `cd65cb9`. Đường dẫn, lệnh và kết quả bên dưới mô tả phiên bản cũ. Để chạy ứng dụng hiện tại, xem [README](../../README.md). Hai tệp tham chiếu được giữ tại [legacy/mvp](../../legacy/mvp/).
+Bản lưu của phần MVP trong README tại `cd65cb9`. Đường dẫn, lệnh và kết quả bên dưới mô tả phiên bản cũ. Để chạy ứng dụng hiện tại, xem [README](../../README.md). Mã của phiên bản này có thể truy xuất từ commit Git `ccf9171` tại đường dẫn `legacy/mvp/`.
 
 ## Ứng dụng MVP
 

@@ -73,5 +73,3 @@ Hai lệnh đầu lần lượt cho `rows=24 issues=0` và `24`. Bộ [kiểm th
 | P06 · Giao diện | [Ứng dụng](app.py) | [Demo](docs/P06-Application/01-Application.md) · [Giải thích](docs/P06-Application/02-Explanation-System.md) · [Kiểm thử](docs/P06-Application/03-Application-Validation.md) |
 
 Các tài liệu theo giai đoạn ghi nhận trạng thái tại thời điểm kiểm chứng. Một số liên kết giáo trình VKU trỏ tới PDF bên ngoài repo. Ứng dụng không cần PDF để chạy.
-
-**Chuyển từ bản cũ** · Tên tệp và tên module Prolog P03 đã đổi từ `knowledge_p03` thành `knowledge_base`. Mã MVP 12 máy nằm tại [legacy/mvp](legacy/mvp/). Xem [hồ sơ MVP](docs/history/MVP.md) và [biên bản thử nghiệm cũ](docs/history/TEST_REPORT.md).
