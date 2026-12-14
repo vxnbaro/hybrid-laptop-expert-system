@@ -82,3 +82,22 @@ PM kiểm archive bd24ed9 cộng đúng app.py, assets/style.css và tests/test_
 | Hiển thị sát ngưỡng | Chrome xác nhận 1.1500000000000001 bị loại tại 1.15 và lý do có đủ chữ số; 1.1499999999999997 đạt, card và trace cùng dữ kiện; khôi phục 1.15 đạt. Tải lại về mặc định và phiên khác giữ trạng thái. Lượt kiểm phần cuối exit 0, 56,219 giây, server đã đóng. |
 
 Hai lượt Chrome đầu của ứng viên cuối dừng vì kịch bản kiểm thử: sidebar mobile phủ expander và đọc nội dung DOM trước khi reason hiển thị. Đã đóng sidebar đúng thao tác, chờ reason hiển thị thực và kiểm tiếp phần còn thiếu trên cùng ứng viên; không biến exit 1 thành PASS toàn lượt. Lượt kiểm trước bản sửa cũng có lỗi mã hóa tiếng Việt của PowerShell, đã chạy script UTF-8 trên đĩa. Không phát hiện finding sản phẩm khác trong các mẫu kiểm. Log local: P07-integrated-final-unittest-retry.log, P07-integrated-final-chrome.log, P07-integrated-final-chrome-retry.log, P07-integrated-final-precision-chrome.log. Các ảnh, script, log và hồ sơ agent không công bố.
+
+## Tái lập D34 trên bản công bố eb5970e — review bổ sung
+
+Reviewer phát hiện script PM local ở dòng 176 của bản trước chỉ thực hiện kiểm precision/reload nhưng thông báo tổng kết còn ghi cứng 10 layout và fault recovery. Đây là lỗi kịch bản/báo cáo kiểm thử, không phải lỗi thuật toán. Không dùng dòng tổng kết đó để suy ra các assertion chưa chạy. Log D34 `P07-integrated-final-chrome-retry.log` vẫn có 10 dòng layout sau assertion, lỗi CSV xóa kết quả cũ và lượt tư vấn phục hồi; log precision riêng có các ca cân nặng. Giữ nguyên bằng chứng lịch sử và quyết định D34.
+
+PM khôi phục toàn bộ kịch bản trong script kiểm chứng độc lập do PM sở hữu; không sửa test hoặc mã sản phẩm của Codex. Script lấy nguyên Git archive từ commit chỉ định, ghi SHA-256 và tiền tố bằng chứng riêng, không chép working tree. Chỉ thêm quan sát sau khi assertion đạt, đòi đúng tập layout/fault/boundary trước tổng kết, từ chối `-O` để không bỏ assertion. Đối chiếu đếm log thực tế, hash sáu file archive (so nội dung với Git blob sau chuẩn hóa CRLF/LF), hash script, và thử `-O` đều PASS. Không sửa các log D34.
+
+| Kiểm chứng độc lập trên eb5970e | Kết quả |
+|---|---|
+| Regression toàn bộ trên archive eb5970e | PASS, 51/51 phương thức trong 202,832 giây, exit 0; giữ nguyên toàn bộ 51 test, gồm 5 AppTest và hồi quy P07-UI-BUG-01. Không dùng log D34 thay cho lần chạy này. |
+| Chrome 158.0.8127.108, một lượt đầy đủ | PASS, exit 0, 74,563 giây; 18 quan sát trạng thái theo oracle (có lặp để kiểm cách ly phiên/reload), 7 lượt trace. Kiểm chính xác bốn input, số đạt, ID, điểm và thứ hạng; hai context, bốn nhu cầu, ba workload. |
+| Layout và theme | 10/10 PASS: 320, 420, 677, 980, 1380 px ở mỗi theme; không tràn ngang vùng chính/cột, màu đúng theme, thẻ xếp dọc ở 320/420 và cùng hàng ở 1380 px. |
+| Fault recovery | 2/2 PASS: CSV mất precision và tệp CSV bị thiếu. Cả hai hiển thị lỗi, xóa metric/expander cũ, không lộ traceback; phục hồi dữ liệu và rerun đúng oracle. Chỉ thao tác trên archive tạm. |
+| Giá trị biên | 5/5 PASS: 1.1500000000000001 > 1.15 kg bị loại, 1.1499999999999997 < 1.15 kg đạt, 1.15 kg đạt tại giới hạn; giá 18.000.001 VND bị loại và 17.999.999 VND đạt tại 18 triệu. Kiểm nội dung thẻ/lý do chính xác, không chỉ số lượng đạt. |
+| Kiểm báo cáo PASS | PASS: đếm 18 dòng trạng thái, 10 layout, 2 fault recovery và danh sách đủ 5 boundary khớp tổng kết; script chạy với `-O` dừng nonzero trước Chrome, không in FINAL CHROME PASS. |
+
+Tái lập tại máy có hồ sơ local: `python -B -X utf8 .agent/P07-integrated-final-browser.py eb5970e <python-venv>` (Python runner có Playwright, NumPy, Chrome cài sẵn; app-python có requirements và SWI-Prolog trên PATH). Không cần cài lại dependency đã chứng minh ở B07. Log local `P07-D35-20261214-125855-chrome.log`, SHA-256 `10cc74b2892a2eb3de15eba6eaeb2416dcb915db2e48b9b55eeeb66653a451b0`; script SHA-256 `5a6b5e01f37cbf34b91815f0a2261cded7458290dc2340e1535775831908b1a4`. Ảnh và server log có tiền tố `P07-repro-eb5970e-20261214-125857`; server do PM tạo đã đóng. Không có finding sản phẩm mới trong mẫu này.
+
+Log regression local `P07-D35-20261214-125855-unittest.log`, SHA-256 `bae75ffe9699cb04291e6b0436e364644c5440db5fb2f2233635e99a26ec9c20`. Hai lệnh chạy tuần tự từ archive riêng của cùng commit trả exit 0/0. Không đổi mã nguồn/test/CSS/config/dataset/requirements ở lượt bổ sung; không cần assignment sửa sản phẩm mới cho Codex. B07 và phạm vi năm chương VKU kế thừa bằng chứng đã xác minh, không mở lại.

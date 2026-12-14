@@ -1,6 +1,6 @@
 # P07 · Hồ sơ nghiệm thu cuối cùng
 
-**Trạng thái hiện hành: ACCEPTED — D34, phiên bản tích hợp cuối.** Quyết định và bằng chứng bổ sung ở cuối tài liệu. Các trạng thái PARTIAL/BLOCKED bên dưới thuộc các lượt lịch sử, không phải cổng còn mở.
+**Trạng thái hiện hành: ACCEPTED — D34 và D35, phiên bản tích hợp cuối đã tái lập.** Quyết định và bằng chứng bổ sung ở cuối tài liệu. Các trạng thái PARTIAL/BLOCKED bên dưới thuộc các lượt lịch sử, không phải cổng còn mở.
 
 **Trạng thái Codex: PARTIAL.** Hai finding và các biến thể đã tái lập có kiểm hồi quy trên mốc `09464cbebab84730401bec5c129ccd00597126a1` và trên bản sửa. Project Manager thực hiện review và quyết định nghiệm thu.
 
@@ -50,3 +50,18 @@ Danh sách công bố theo D20: README, ba module sửa lỗi, tests/test_system
 | Chuyên gia, người dùng cuối, thiết bị vật lý, screen reader, browser/OS khác, tải lớn | NOT_TESTED | Không suy rộng các mẫu Chrome Windows và venv mới sang mọi môi trường. |
 
 PM chấp nhận bản demo sau khi kiểm đủ các cổng bổ sung. Không khẳng định hệ thống hết mọi lỗi, dữ liệu thị trường được thẩm định hoặc sẵn sàng thương mại. UI giữ Minimal Dashboard. Chỉ công bố app.py, assets/style.css, tests/test_application.py và bốn Markdown P07 theo D20. Không đưa các thư mục học tập, script/log/ảnh cục bộ hoặc Agent Harness vào Git.
+
+## Quyết định Project Manager — D35, 14/12/2026
+
+**ACCEPTED — đóng review khả năng tái lập D34 và xác nhận P07/TASK-UI-01 trên commit eb5970e.** Reviewer xác nhận dòng tổng kết script kiểm precision/reload cũ ghi cả ca layout/fault chưa chạy trong chính lượt đó. Kiểm lại log D34 xác nhận bằng chứng layout/fault đã có từ lượt trước; không dùng dòng tổng kết sai làm căn cứ. PM sửa script kiểm chứng độc lập local, giữ nguyên log lịch sử và khôi phục một lượt đầy đủ trên Git archive của bản công bố.
+
+| Cổng bổ sung | Trạng thái | Bằng chứng |
+|---|---|---|
+| Review finding về script | PASS · CLOSED | Tổng kết đếm quan sát thành công thực tế, đối chiếu đủ tập ca bắt buộc; hash và log khớp; Python -O bị từ chối. |
+| Regression 51 bài | PASS | 51/51, 202,832 giây, exit 0 trên archive eb5970e; không sửa test. |
+| Chrome đầy đủ | PASS | Một lượt exit 0, 74,563 giây; 18 quan sát trạng thái, 10 layout, 2 fault recovery, 5 boundary, 7 trace; kiểm độc lập CSV và bảng luật. |
+| P07-UI-BUG-01 và ca mới | PASS | Hai phía và đúng ngưỡng 1.15 kg; giá ±1 VND; CSV hỏng/thiếu và phục hồi; thẻ, kết luận và lời giải thích khớp. Không xác nhận thêm lỗi sản phẩm trong mẫu. |
+| B07 và phạm vi học thuật | PASS (kế thừa) | Cài sạch uv/PyPI đã xác minh; giữ 4 input, 24 synthetic, 7 luật cứng, 81 luật mờ, kiến trúc và CSS, không đổi requirements. Không mở lại nội dung năm chương VKU đã kiểm chứng. |
+| Thiết bị vật lý, browser/OS khác, chuyên gia/người dùng thật, tải lớn | NOT_TESTED | Giới hạn của Rapid Prototype như D34. |
+
+Không còn cổng bắt buộc đang mở trong phạm vi đồ án. D35 chỉ cập nhật bốn tài liệu nghiệm thu đã công bố; không sửa mã sản phẩm hay hồi quy. Hồ sơ chạy lại, script PM và ảnh/log local giữ ngoài Git theo D20. Xem [kết quả và cách tái lập](02-Test-Results.md). Chấp nhận phiên bản demo đã kiểm trên Windows, không tuyên bố hết mọi lỗi hoặc đã thẩm định dữ liệu thị trường.
