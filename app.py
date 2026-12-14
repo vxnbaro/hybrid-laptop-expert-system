@@ -1,10 +1,8 @@
-import subprocess
-from math import isfinite
-from pathlib import Path
+"""Giao diện P06. Mọi kết luận và thứ hạng do API P05 cung cấp."""
 import streamlit as st
-from src.fuzzy_module import evaluate_fuzzy
 
-KB_PATH = Path(__file__).resolve().parent / "src" / "knowledge_base.pl"
+from src.recommendation import recommend
+
 
 PURPOSE_MAP = {
     "Văn phòng / Học tập": "van_phong",
@@ -12,141 +10,179 @@ PURPOSE_MAP = {
     "Thiết kế đồ họa / Dựng phim": "do_hoa",
     "Chơi game (Gaming)": "gaming",
 }
-
-# D18: representative values within the existing fuzzy membership functions.
-WORKLOAD_MAP = {"Nhẹ": 3.0, "Vừa": 5.5, "Nặng": 8.0}
-
-TIER_LABELS = {
-    "pho_thong": "Phổ thông",
-    "tam_trung": "Tầm trung",
-    "hieu_nang_cao": "Hiệu năng cao",
-    "chuyen_nghiep": "Chuyên nghiệp",
+WORKLOAD_MAP = {"Nhẹ": "light", "Vừa": "medium", "Nặng": "heavy"}
+FIELDS = {
+    "price_vnd": "Giá", "weight_kg": "Trọng lượng", "ram_gb": "RAM",
+    "ssd_gb": "SSD", "gpu_type": "Loại GPU", "srgb_pct": "Độ phủ sRGB",
+    "performance": "Hiệu năng", "battery_hours": "Pin", "purpose": "Hồ sơ",
+    "profile_selected": "Đã chọn hồ sơ", "budget_ok": "Trong ngân sách",
+    "weight_ok": "Đạt giới hạn trọng lượng", "eligible": "Đủ điều kiện",
+    "min_ram_gb": "RAM tối thiểu", "min_ssd_gb": "SSD tối thiểu",
+    "required_gpu_type": "GPU yêu cầu", "min_srgb_pct": "sRGB tối thiểu",
+}
+ERRORS = {
+    "timeout": "Quá thời gian chờ suy diễn. Hãy thử lại.",
+    "FileNotFoundError": "Không tìm thấy SWI-Prolog. Hãy kiểm tra lệnh swipl.",
+    "invalid_schema": "Dữ liệu phản hồi không đúng cấu trúc hoặc không khớp yêu cầu.",
+    "p04_failure": "Không thể suy diễn. Hãy kiểm tra dữ liệu và SWI-Prolog.",
+}
+UNSCORED = {
+    "invalid_performance": "Thiếu hoặc sai dữ liệu hiệu năng",
+    "invalid_battery_hours": "Thiếu hoặc sai dữ liệu pin",
+    "invalid_rule_base": "Bộ luật mờ không hợp lệ",
+    "no_activation": "Không có luật mờ kích hoạt",
+    "invalid_centroid": "Trọng tâm không hợp lệ",
 }
 
 
-def query_prolog(
-    max_budget: float, max_weight: float, purpose: str, fuzzy_tier: str
-) -> tuple[list[dict], list[dict]]:
-    goal = f"run_query({max_budget}, {max_weight}, {purpose}, {fuzzy_tier}), halt."
-    cmd = ["swipl", "-q", "-s", str(KB_PATH), "-g", goal]
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=True)
-    if proc.stderr:
-        raise RuntimeError(f"SWI-Prolog ghi chẩn đoán vào stderr: {proc.stderr}")
-
-    accepted = []
-    rejected = []
-    seen_ids = set()
-    for line_no, line in enumerate(proc.stdout.splitlines(), start=1):
-        parts = line.split("|")
-        prefix = parts[0]
-        expected_fields = {"RESULT": 9, "REJECT": 6}.get(prefix)
-        if expected_fields is None or len(parts) != expected_fields:
-            raise ValueError(f"Dòng {line_no}: prefix hoặc số trường không hợp lệ.")
-        if any(not part.strip() for part in parts[1:]) or parts[1] != parts[1].strip():
-            raise ValueError(f"Dòng {line_no}: có trường rỗng hoặc ID có khoảng trắng ở hai đầu.")
-        lid, name, price, weight = parts[1:5]
-        if lid in seen_ids:
-            raise ValueError(f"Dòng {line_no}: ID trùng '{lid}'.")
-
-        try:
-            price_value, weight_value = float(price), float(weight)
-            ram_value = int(parts[5]) if prefix == "RESULT" else None
-        except ValueError as exc:
-            raise ValueError(f"Dòng {line_no}: giá, trọng lượng hoặc RAM không hợp lệ.") from exc
-        if not (isfinite(price_value) and isfinite(weight_value)):
-            raise ValueError(f"Dòng {line_no}: giá hoặc trọng lượng không hữu hạn.")
-
-        item = {"id": lid, "name": name, "price": price_value, "weight": weight_value}
-        if prefix == "RESULT":
-            _, gpu, color, trace = parts[5:]
-            rules = trace.split(" ; ")
-            if any(not rule.strip() for rule in rules):
-                raise ValueError(f"Dòng {line_no}: vết suy diễn có mục rỗng.")
-            if gpu not in {"co", "khong"} or color not in {"srgb_100", "tieu_chuan"}:
-                raise ValueError(f"Dòng {line_no}: mã GPU hoặc chuẩn màu không hợp lệ.")
-            item.update({
-                "ram": ram_value,
-                "gpu": "Card rời" if gpu == "co" else "Card tích hợp",
-                "color": "100% sRGB" if color == "srgb_100" else "Tiêu chuẩn",
-                "rules": rules,
-            })
-            accepted.append(item)
-        else:
-            item["reason"] = parts[5]
-            rejected.append(item)
-        seen_ids.add(lid)
-    return accepted, rejected
+def value(field, number):
+    if field == "price_vnd":
+        return f"{number:,} VNĐ".replace(",", ".")
+    if field in ("gpu_type", "required_gpu_type"):
+        return {"dedicated": "rời", "integrated": "tích hợp"}[number]
+    if field == "weight_kg":
+        return f"{number:.2f} kg"
+    if field in ("ram_gb", "ssd_gb", "min_ram_gb", "min_ssd_gb"):
+        return f"{number} GB"
+    if field in ("srgb_pct", "min_srgb_pct"):
+        return f"{number}%"
+    return "Có" if number is True else str(number)
 
 
-st.set_page_config(page_title="Hệ chuyên gia tư vấn Laptop", layout="wide")
-st.title("Hệ chuyên gia lai tư vấn lựa chọn laptop")
-st.caption("Kiến trúc kết hợp Logic mờ (Python scikit-fuzzy) & Tập luật suy diễn (SWI-Prolog)")
+def evidence(item):
+    field = item["field"]
+    name = FIELDS[field]
+    if item["status"] == "skipped":
+        return f"{name} · Bỏ qua (hồ sơ không yêu cầu)"
+    status = "Đạt" if item["status"] == "pass" else "Không đạt"
+    if "actual" not in item:
+        return f"{name} · {status}"
+    op = {"ge": "≥", "le": "≤", "eq": "="}[item["op"]]
+    actual = value(field, item["actual"])
+    expected = value(field, item["expected"])
+    return f"{name} · {actual} · yêu cầu {op} {expected} · {status}"
 
+
+def conclusions(added):
+    return " · ".join(f"{FIELDS[k]}: {value(k, v)}" for k, v in added.items())
+
+
+def show_trace(events):
+    for event in events:
+        st.markdown(f"**{event['rule']}** · {event['scope']} · "
+                    f"Tập xung đột: {', '.join(event['conflict'])}")
+        st.markdown("\n".join("- " + evidence(e) for e in event["evidence"]))
+        st.markdown("**Kết luận** · " + conclusions(event["added"]))
+        st.caption("Nguồn: " + ", ".join(event["sources"]) +
+                   " · Tri thức: " + (", ".join(event["knowledge"]) or "—"))
+
+
+def degrees(items):
+    return " · ".join(f"{name} {mu:.4f}" for name, mu in items.items())
+
+
+def show_fuzzy(item):
+    st.markdown("**Mức thuộc của từng thuộc tính**")
+    for field, terms in item["memberships"].items():
+        st.markdown(f"{FIELDS[field]} · {degrees(terms)}")
+    st.markdown(f"**Luật mờ kích hoạt** · Ngữ cảnh {item['workload']}")
+    st.caption("Theo thứ tự hiệu năng, trọng lượng, pin. MIN lấy mức thuộc nhỏ nhất của ba điều kiện.")
+    for rule in item["active"]:
+        labels = rule["antecedents"]
+        st.markdown(f"`{rule['id']}` · {labels['performance']} ∧ {labels['weight_kg']} ∧ "
+                    f"{labels['battery_hours']} → **{rule['consequent']}** · MIN {rule['strength']:.4f}")
+    st.markdown("**Mức cắt MAX theo kết luận** · " + degrees(item["cuts"]))
+    st.markdown(f"**Trọng tâm (centroid)** · {item['score']:.6f}/100")
+    st.caption("Hợp các tập đã cắt bằng MAX rồi lấy trọng tâm. Các số hiển thị được làm tròn.")
+
+
+def laptop_card(rank, item, fact):
+    st.badge(f"Hạng {rank}  ·  {item['laptop_id']}", color="blue")
+    st.subheader(fact["model"], anchor=False)
+    st.metric("Điểm phù hợp", f"{item['score']:.2f}/100")
+    st.markdown(f"**{value('price_vnd', fact['price_vnd'])}** · {fact['weight_kg']:.2f} kg")
+    st.markdown(f"RAM **{fact['ram_gb']} GB** · SSD **{fact['ssd_gb']} GB**  \n"
+                f"CPU {fact['cpu']} · GPU {fact['gpu']} ({value('gpu_type', fact['gpu_type'])})  \n"
+                f"sRGB {fact['srgb_pct']}% · Pin {fact['battery_hours']:g} giờ  \n"
+                f"Hiệu năng {fact['performance']:g}/100")
+
+
+def show_result(result):
+    status = result["status"]
+    if status == "error":
+        st.error(ERRORS.get(result.get("error"), "Không thể xử lý yêu cầu. Hãy thử lại."))
+        return
+    eligible = {row["fact"]["laptop_id"]: row for row in result["eligible"]}
+    rejected = result["rejected"]
+    top = result["recommendations"]
+    scored, unscored = result["scored"], result["unscored"]
+    st.markdown(f"**{len(eligible)+len(rejected)} máy** · {len(eligible)} đủ điều kiện · "
+                f"{len(rejected)} bị loại · {len(scored)} có điểm · {len(unscored)} chưa có điểm")
+    if status == "no_eligible":
+        st.info("Không có máy đủ điều kiện. Xem lý do loại bên dưới. Nếu phù hợp, "
+                "hãy tăng ngân sách hoặc giới hạn trọng lượng.")
+    elif status == "no_valid_score":
+        st.warning("Có máy đủ điều kiện nhưng không có điểm hợp lệ để xếp hạng.")
+    elif status == "partial":
+        st.warning("Kết quả một phần. Chỉ những máy có điểm hợp lệ được xếp hạng.")
+
+    if top:
+        st.header(f"{len(top)} laptop đề xuất", anchor=False)
+        for rank, (column, item) in enumerate(zip(st.columns(len(top)), top), 1):
+            with column, st.container(border=True):
+                laptop_card(rank, item, eligible[item["laptop_id"]]["fact"])
+        st.caption("Điểm phù hợp không phải xác suất. Giá chỉ dùng để lọc theo ngân sách.")
+        if len({item["score"] for item in scored}) < len(scored):
+            st.caption("Có máy bằng điểm gốc. Khi hòa điểm, ID nhỏ hơn đứng trước. "
+                       "Điểm hiển thị giống nhau có thể do làm tròn.")
+
+    st.header("Giải thích kết quả", anchor=False)
+    with st.expander("Hồ sơ và điều kiện bắt buộc"):
+        st.markdown("**" + result["context"]["profile"] + "** · " + conclusions(result["requirements"]))
+        show_trace(result["trace"])
+    for item in top:
+        key = item["laptop_id"]
+        with st.expander(f"Vì sao đề xuất {key} · {eligible[key]['fact']['model']}?"):
+            show_trace(eligible[key]["trace"])
+            st.divider()
+            show_fuzzy(item)
+    selected = {item["laptop_id"] for item in top}
+    others = [item for item in scored if item["laptop_id"] not in selected]
+    if others:
+        with st.expander(f"Đủ điều kiện nhưng ngoài 3 vị trí đầu ({len(others)})"):
+            for item in others:
+                key = item["laptop_id"]
+                st.markdown(f"{key} · {eligible[key]['fact']['model']} · {item['score']:.2f}/100")
+    if unscored:
+        with st.expander(f"Đủ điều kiện nhưng chưa có điểm ({len(unscored)})", expanded=True):
+            for item in unscored:
+                reason = UNSCORED.get(item["error"], "Không tính được điểm phù hợp")
+                st.markdown(f"{item['laptop_id']} · {reason}")
+    if rejected:
+        with st.expander(f"Máy bị loại và lý do ({len(rejected)})"):
+            st.caption("Mã luật bên dưới chỉ điều kiện không đạt. Đây không phải các luật đã kích hoạt.")
+            for row in rejected:
+                fact = row["fact"]
+                st.markdown(f"**{fact['laptop_id']} · {fact['model']}**")
+                st.markdown("\n".join(f"- {r['rule']} · {evidence(r)}" for r in row["reasons"]))
+
+
+st.set_page_config(page_title="Tư vấn laptop", page_icon=":material/laptop:", layout="wide")
 with st.sidebar:
-    st.header("Nhập nhu cầu sử dụng")
+    st.header("Nhu cầu sử dụng")
     purpose_label = st.selectbox("Mục đích chính", list(PURPOSE_MAP.keys()), index=1)
     budget = st.slider("Ngân sách tối đa (triệu VNĐ)", 10.0, 50.0, 26.0, 0.5)
     portability = st.slider("Trọng lượng tối đa (kg)", 1.0, 2.8, 1.6, 0.05)
     workload_label = st.selectbox("Cường độ tác vụ", list(WORKLOAD_MAP.keys()), index=2)
     workload = WORKLOAD_MAP[workload_label]
+    st.caption("Kết quả tự cập nhật. Cường độ tác vụ chọn nhóm luật mờ để tính điểm.")
 
-fuzzy_res = evaluate_fuzzy(budget, portability, workload)
-purpose_atom = PURPOSE_MAP[purpose_label]
-
-st.subheader("1. Kết quả tầng suy diễn mờ (Fuzzy Logic)")
-col1, col2 = st.columns([1, 2])
-with col1:
-    st.metric("Điểm cấu hình giải mờ", f"{fuzzy_res['score']} / 100")
-    st.info(f"Phân khúc ưu thế: **{TIER_LABELS[fuzzy_res['tier']]}** (`{fuzzy_res['tier']}`)")
-with col2:
-    st.write("**Mức độ thuộc mờ của từng phân khúc:**")
-    st.json({TIER_LABELS[k]: v for k, v in fuzzy_res["memberships"].items()})
-
-st.subheader("2. Kết quả suy diễn luật & Giải thích (SWI-Prolog)")
-try:
-    accepted, rejected = query_prolog(budget, portability, purpose_atom, fuzzy_res["tier"])
-except FileNotFoundError:
-    st.error("Không tìm thấy SWI-Prolog (swipl) để thực hiện suy diễn.")
-    st.stop()
-except subprocess.CalledProcessError as exc:
-    st.error(f"Suy diễn SWI-Prolog thất bại (mã thoát {exc.returncode}).")
-    if exc.stderr:
-        st.text(exc.stderr)
-    st.stop()
-except UnicodeDecodeError:
-    st.error("Không thể giải mã đầu ra của SWI-Prolog bằng UTF-8.")
-    st.stop()
-except (OSError, RuntimeError, ValueError) as exc:
-    st.error(f"Không thể sử dụng kết quả suy diễn: {exc}")
-    st.stop()
-
-if not accepted and not rejected:
-    st.info("Cơ sở tri thức không trả về dữ kiện laptop để tư vấn.")
-elif not accepted:
-    st.warning(
-        "Không có mẫu laptop nào phù hợp với các điều kiện tư vấn hiện tại. "
-        "Hãy thử tăng trần ngân sách hoặc nới lỏng giới hạn trọng lượng."
-    )
-else:
-    for item in accepted:
-        with st.container(border=True):
-            st.markdown(f"### {item['name']} (`{item['id']}`)")
-            c1, c2, c3, c4, c5 = st.columns(5)
-            c1.metric("Giá bán", f"{item['price']} triệu")
-            c2.metric("Trọng lượng", f"{item['weight']} kg")
-            c3.metric("RAM", f"{item['ram']} GB")
-            c4.metric("Đồ họa", item["gpu"])
-            c5.metric("Màn hình", item["color"])
-
-            with st.expander("Xem vết suy diễn & quy tắc đã kích hoạt (Explainability)", expanded=True):
-                for rule in item["rules"]:
-                    st.write(f"- `{rule}`")
-
-
-if rejected:
-    with st.expander("Xem lý do loại trừ các mẫu máy khác", expanded=False):
-        st.caption(f"{len(rejected)} mẫu máy bị loại trừ")
-        for item in rejected:
-            st.markdown(f"**{item['name']}** (`{item['id']}`)")
-            st.write(f"Giá bán: {item['price']} triệu · Trọng lượng: {item['weight']} kg")
-            st.text(item["reason"])
+st.title("Tư vấn laptop")
+st.caption("24 cấu hình giả lập (SYNTHETIC) · Giá, pin và hiệu năng chỉ để minh họa. "
+           "Đây không phải giá thị trường hay khuyến nghị mua hàng.")
+purpose = PURPOSE_MAP[purpose_label]
+panel = st.empty()
+with st.spinner("Đang đối chiếu cấu hình…"):
+    result = recommend(purpose, budget, portability, workload)
+with panel.container():
+    show_result(result)

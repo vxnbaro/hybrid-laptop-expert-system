@@ -121,7 +121,7 @@ class Definitions(unittest.TestCase):
                   if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)}
         expected = {"Nhẹ": 3.0, "Vừa": 5.5, "Nặng": 8.0}
         mapping = ast.literal_eval(values["WORKLOAD_MAP"])
-        self.assertEqual(list(mapping.items()), list(expected.items()))
+        self.assertEqual(list(mapping.items()), list(zip(expected, ["light", "medium", "heavy"])))
         widget = values["workload_label"]
         self.assertEqual(ast.unparse(widget.func), "st.selectbox")
         self.assertEqual(ast.literal_eval(widget.args[0]), "Cường độ tác vụ")
@@ -129,7 +129,15 @@ class Definitions(unittest.TestCase):
         index = next(ast.literal_eval(k.value) for k in widget.keywords if k.arg == "index")
         self.assertEqual(list(mapping)[index], "Nặng")
         self.assertEqual(ast.unparse(values["workload"]), "WORKLOAD_MAP[workload_label]")
-        self.assertEqual(ast.unparse(values["fuzzy_res"]), "evaluate_fuzzy(budget, portability, workload)")
+        self.assertEqual(ast.unparse(values["result"]), "recommend(purpose, budget, portability, workload)")
+        from unittest.mock import patch
+        from streamlit.testing.v1 import AppTest
+        with patch("src.recommendation.recommend", return_value={"status": "error"}) as call:
+            app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+            for label, level in mapping.items():
+                app.selectbox[1].select(label).run()
+                self.assertFalse(app.exception)
+                call.assert_called_with("lap_trinh_ai", 26.0, 1.6, level)
         rows = json.loads(query("""
             set_stream(current_output,encoding(utf8)),
             findall([Level,Label,Value],workload_map(Level,Label,Value),Rows),

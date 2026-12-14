@@ -1,5 +1,17 @@
 # Hệ chuyên gia lai tư vấn lựa chọn laptop
 
+## P06 · Chạy ứng dụng hiện tại
+
+Mở terminal ở gốc repo với Python có các thư viện trong `requirements.txt` và SWI-Prolog (`swipl`). Chọn cổng loopback còn trống được phép sử dụng, ví dụ 8606. Dừng phiên của mình bằng Ctrl+C.
+
+```powershell
+python -B -m streamlit run app.py --server.address=127.0.0.1 --server.port=8606 --server.headless=true --browser.gatherUsageStats=false
+```
+
+Mở [giao diện cục bộ](http://127.0.0.1:8606). Chọn mục đích, ngân sách, giới hạn trọng lượng và cường độ tác vụ. Mở **Giải thích kết quả** để xem điều kiện, luật và lý do loại. Giao diện gọi P05 trên 24 máy giả lập. Các phần mô tả giao diện cũ ở P05 và mục MVP bên dưới là hồ sơ lịch sử.
+
+[Hướng dẫn demo](docs/P06-Application/01-Application.md) · [Cách đọc giải thích](docs/P06-Application/02-Explanation-System.md) · [Kiểm thử](docs/P06-Application/03-Application-Validation.md)
+
 ## P05 · Tư vấn qua Python
 
 Chạy ở gốc repo với SWI-Prolog trên PATH và Python có NumPy, SciPy, scikit-fuzzy. Ví dụ lập trình, 20 triệu, tối đa 1.85 kg, tải Nặng.
