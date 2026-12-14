@@ -5,8 +5,9 @@
 }
 
 [data-testid="stMainBlockContainer"] {
+    container: results / inline-size;
     max-width: 76rem;
-    padding: 4.25rem clamp(1rem, 4vw, 2.5rem) 3rem;
+    padding: clamp(3.75rem, 5vw, 4.25rem) clamp(1rem, 3vw, 2.5rem) 3rem;
 }
 
 [data-testid="stMainBlockContainer"] h1 {
@@ -53,7 +54,7 @@
     line-height: 1.5;
 }
 
-[data-testid="stColumn"] [data-testid="stVerticalBlock"] {
+[data-testid="stColumn"] [data-testid="stVerticalBlock"]:has([data-testid="stMetric"]) {
     gap: .75rem;
 }
 
@@ -90,13 +91,24 @@
     border-radius: 6px;
 }
 
-@media (max-width: 760px) {
-    [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {
-        flex-direction: column;
+[data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {
+    flex-direction: column;
+    gap: 1rem;
+}
+
+[data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) > [data-testid="stColumn"] {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Three readable columns need about 12rem each plus the two gaps. */
+@container results (min-width: 38rem) {
+    [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {
+        flex-direction: row;
     }
 
-    [data-testid="stMainBlockContainer"] [data-testid="stColumn"] {
-        width: 100%;
-        min-width: 0;
+    [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) > [data-testid="stColumn"] {
+        flex-basis: 0;
     }
 }
