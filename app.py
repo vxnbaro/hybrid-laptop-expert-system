@@ -102,12 +102,12 @@ def show_fuzzy(item):
 def laptop_card(rank, item, fact):
     st.badge(f"Hạng {rank}  ·  {item['laptop_id']}", color="blue")
     st.subheader(fact["model"], anchor=False)
-    st.metric("Điểm phù hợp", f"{item['score']:.2f}/100")
     st.markdown(f"**{value('price_vnd', fact['price_vnd'])}** · {value('weight_kg', fact['weight_kg'])}")
     st.markdown(f"RAM **{fact['ram_gb']} GB** · SSD **{fact['ssd_gb']} GB**  \n"
                 f"CPU {fact['cpu']} · GPU {fact['gpu']} ({value('gpu_type', fact['gpu_type'])})  \n"
                 f"sRGB {fact['srgb_pct']}% · Pin {fact['battery_hours']:g} giờ  \n"
                 f"Hiệu năng {fact['performance']:g}/100")
+    st.metric("Điểm phù hợp", f"{item['score']:.2f}/100")
 
 
 def show_result(result):
@@ -119,8 +119,9 @@ def show_result(result):
     rejected = result["rejected"]
     top = result["recommendations"]
     scored, unscored = result["scored"], result["unscored"]
-    st.markdown(f"**{len(eligible)+len(rejected)} máy** · {len(eligible)} đủ điều kiện · "
-                f"{len(rejected)} bị loại · {len(scored)} có điểm · {len(unscored)} chưa có điểm")
+    with st.container(key="overview"):
+        st.markdown(f"**{len(eligible)+len(rejected)} máy** · {len(eligible)} đủ điều kiện · "
+                    f"{len(rejected)} bị loại · {len(scored)} có điểm · {len(unscored)} chưa có điểm")
     if status == "no_eligible":
         st.info("Không có máy đủ điều kiện. Xem lý do loại bên dưới. Nếu phù hợp, "
                 "hãy tăng ngân sách hoặc giới hạn trọng lượng.")
@@ -139,7 +140,7 @@ def show_result(result):
             st.caption("Có máy bằng điểm gốc. Khi hòa điểm, ID nhỏ hơn đứng trước. "
                        "Điểm hiển thị giống nhau có thể do làm tròn.")
 
-    st.header("Giải thích kết quả", anchor=False)
+    st.header("Giải thích kết quả", anchor="giai-thich")
     with st.expander("Hồ sơ và điều kiện bắt buộc"):
         st.markdown("**" + result["context"]["profile"] + "** · " + conclusions(result["requirements"]))
         show_trace(result["trace"])
@@ -172,21 +173,37 @@ def show_result(result):
 
 st.set_page_config(page_title="Tư vấn laptop", page_icon=":material/laptop:", layout="wide")
 st.html(Path(__file__).resolve().parent / "assets" / "style.css")
-with st.sidebar:
-    st.header("Nhu cầu sử dụng")
-    purpose_label = st.selectbox("Mục đích chính", list(PURPOSE_MAP.keys()), index=1)
-    budget = st.slider("Ngân sách tối đa (triệu VNĐ)", 10.0, 50.0, 26.0, 0.5)
-    portability = st.slider("Trọng lượng tối đa (kg)", 1.0, 2.8, 1.6, 0.05)
-    workload_label = st.selectbox("Cường độ tác vụ", list(WORKLOAD_MAP.keys()), index=2)
-    workload = WORKLOAD_MAP[workload_label]
-    st.caption("Kết quả tự cập nhật. Cường độ tác vụ chọn nhóm luật mờ để tính điểm.")
+st.html("""
+    <header id="nhu-cau" class="advisor">
+        <h1>Hệ thống tư vấn laptop</h1>
+        <p>Lọc theo ngân sách và trọng lượng, rồi so sánh cấu hình theo nhu cầu</p>
+        <nav aria-label="Điều hướng tư vấn">
+            <a href="#nhu-cau" target="_self">Nhu cầu</a>
+            <a href="#ket-qua" target="_self">Kết quả</a>
+            <a href="#giai-thich" target="_self">Giải thích</a>
+        </nav>
+    </header>
+""")
 
-st.title("Tư vấn laptop")
-st.caption("24 cấu hình giả lập (SYNTHETIC) · Giá, pin và hiệu năng chỉ để minh họa. "
-           "Đây không phải giá thị trường hay khuyến nghị mua hàng.")
+with st.container(key="preferences"):
+    st.header("Tư vấn laptop nhanh", anchor=False)
+    st.caption("Kết quả cập nhật theo tiêu chí bạn chọn")
+    left, right = st.columns(2, gap="medium")
+    with left:
+        purpose_label = st.selectbox("Mục đích chính", list(PURPOSE_MAP.keys()), index=1)
+        budget = st.slider("Ngân sách tối đa (triệu VNĐ)", 10.0, 50.0, 26.0, 0.5)
+    with right:
+        workload_label = st.selectbox("Cường độ tác vụ", list(WORKLOAD_MAP.keys()), index=2)
+        portability = st.slider("Trọng lượng tối đa (kg)", 1.0, 2.8, 1.6, 0.05)
+    st.html('<a class="view-results" href="#ket-qua" target="_self">Xem laptop phù hợp</a>')
+
 purpose = PURPOSE_MAP[purpose_label]
+workload = WORKLOAD_MAP[workload_label]
+st.html('<div id="ket-qua"></div>')
 panel = st.empty()
 with st.spinner("Đang đối chiếu cấu hình…"):
     result = recommend(purpose, budget, portability, workload)
 with panel.container():
     show_result(result)
+st.caption("24 cấu hình giả lập (SYNTHETIC) · Giá, pin và hiệu năng chỉ để minh họa. "
+           "Đây không phải giá thị trường hay khuyến nghị mua hàng.")

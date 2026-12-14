@@ -1,137 +1,196 @@
-/* Streamlit 1.68 widget hooks. Native themes also color the slider and menu. */
-[data-testid="stAppViewContainer"],
-[data-testid="stAppViewContainer"] :is(h1, h2, h3, p, input, button, summary, [role="option"]) {
+/* Native widget colors come from .streamlit/config.toml. */
+[data-testid="stApp"] {
     font-family: "Segoe UI", system-ui, sans-serif;
 }
 
 [data-testid="stMainBlockContainer"] {
-    container: results / inline-size;
-    max-width: 76rem;
-    padding: clamp(3.75rem, 5vw, 4.25rem) clamp(1rem, 3vw, 2.5rem) 3rem;
+    max-width: 68rem;
+    padding: 4rem clamp(1rem, 4vw, 2rem) 3rem;
 }
 
-[data-testid="stMainBlockContainer"] h1 {
-    font-size: clamp(1.85rem, 3vw, 2.25rem);
-    font-weight: 650;
-    line-height: 1.2;
-    padding-block: 0;
+.advisor h1 {
+    margin: 0;
+    padding: 0;
+    font: 600 clamp(1.75rem, 3vw, 2.5rem)/1.2 "Segoe UI", system-ui, sans-serif;
 }
 
-[data-testid="stMainBlockContainer"] h2 {
+.advisor p {
+    color: #b5bcba;
+    margin: .5rem 0 1rem;
+}
+
+.advisor nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.5rem;
+    border-bottom: 1px solid #363d3b;
+}
+
+.advisor nav a {
+    color: #b5bcba;
+    text-decoration: none;
+    padding: .5rem 0;
+    border-bottom: 2px solid transparent;
+}
+
+.advisor nav a:hover,
+body:not(:has(:is(#ket-qua, #giai-thich):target)) .advisor a[href="#nhu-cau"],
+body:has(#ket-qua:target) .advisor a[href="#ket-qua"],
+body:has(#giai-thich:target) .advisor a[href="#giai-thich"] {
+    color: #bcdbca;
+    border-bottom-color: #a8c5b5;
+}
+
+:is(#nhu-cau, #ket-qua, #giai-thich) {
+    scroll-margin-top: 3.5rem;
+}
+
+.st-key-preferences,
+[data-testid="stColumn"]:has([data-testid="stMetric"]),
+[data-testid="stExpander"] details {
+    background: #202423;
+    border: 1px solid #363d3b;
+    border-radius: 12px;
+}
+
+.st-key-preferences {
+    padding: clamp(1rem, 3vw, 1.5rem);
+    gap: .75rem;
+}
+
+[data-testid="stMain"] h2 {
     font-size: 1.25rem;
-    line-height: 1.4;
-    padding-block: .75rem .25rem;
-}
-
-[data-testid="stSidebarUserContent"] h2,
-[data-testid="stColumn"] h3 {
-    font-size: 1.125rem;
-    line-height: 1.35;
-    padding-block: 0;
-}
-
-[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
     font-weight: 600;
+    padding: .5rem 0 .25rem;
+}
+
+.st-key-preferences h2 {
+    padding: 0;
+}
+
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] p {
+    color: #b5bcba;
+    opacity: 1;
+    line-height: 1.5;
 }
 
 [data-testid="stSelectbox"] div:has(> [role="combobox"]) {
-    border-radius: 6px;
-    border-color: color-mix(in srgb, currentColor 55%, transparent);
+    background: #181b1b;
+    border: 1px solid #68726c;
+    border-radius: 8px;
+    min-height: 44px;
 }
 
-[data-testid="stSliderThumbValue"] p {
+a.view-results {
+    display: inline-block;
+    background: #e2ebe6;
+    color: #183027;
+    text-decoration: none;
+    text-align: center;
+    padding: .75rem 1rem;
+    border-radius: 8px;
+    line-height: 1.25;
     font-weight: 600;
+}
+
+a.view-results:hover {
+    background: #bcdbca;
+    color: #183027;
+}
+
+.st-key-overview {
+    border-bottom: 1px solid #363d3b;
+    color: #b5bcba;
+    padding: .5rem 0 .75rem;
+}
+
+[data-testid="stColumn"]:has([data-testid="stMetric"]) {
+    padding: 1.25rem;
+    min-width: 0;
+}
+
+[data-testid="stColumn"]:has([data-testid="stMetric"]) [data-testid="stLayoutWrapper"] {
+    border: 0;
+}
+
+[data-testid="stColumn"] h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    padding: 0;
+}
+
+[data-testid="stColumn"] .stMarkdownBadge {
+    padding: 0;
+    color: #b5bcba !important;
+    background: transparent !important;
     font-variant-numeric: tabular-nums;
-}
-
-[data-testid="stCaptionContainer"] {
-    color: light-dark(#475569, #b7c4d4);
-    opacity: 1;
-}
-
-[data-testid="stCaptionContainer"] p {
-    color: inherit;
-    font-size: .875rem;
-    line-height: 1.5;
 }
 
 [data-testid="stColumn"] [data-testid="stVerticalBlock"]:has([data-testid="stMetric"]) {
     gap: .75rem;
-}
-
-[data-testid="stColumn"]:only-child:has([data-testid="stMetric"]) {
-    max-width: 27rem;
-}
-
-[data-testid="stColumn"] [data-testid="stLayoutWrapper"]:has(> [data-testid="stVerticalBlock"] [data-testid="stMetric"]),
-[data-testid="stExpander"] details[open] {
-    background-color: light-dark(#fff, #202b39);
-    border-radius: 8px;
-}
-
-/* The native rank badge sets these two colors inline. */
-[data-testid="stColumn"] .stMarkdownBadge {
-    background: transparent !important;
-    color: light-dark(#475569, #b7c4d4) !important;
     padding: 0;
-    font-variant-numeric: tabular-nums;
+    border: 0;
 }
 
-[data-testid="stColumn"] [data-testid="stMetric"] {
-    border-block: 1px solid light-dark(#dce1e7, #425065);
-    padding-block: .5rem;
+[data-testid="stColumn"] [data-testid="stMarkdownContainer"] p {
+    line-height: 1.6;
+    font-size: .9375rem;
 }
 
-[data-testid="stColumn"] [data-testid="stMetric"] > div:has(> [data-testid="stMetricLabel"]) {
+[data-testid="stMetric"] {
+    border-top: 1px solid #363d3b;
+    padding-top: .75rem;
+}
+
+[data-testid="stMetric"] > div:has(> [data-testid="stMetricLabel"]) {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
     justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
     gap: .25rem .5rem;
 }
 
+[data-testid="stColumn"] [data-testid="stMetricValue"] p,
 [data-testid="stMetricValue"] {
-    color: light-dark(#245d90, #91bdeb);
-    font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+    color: #bcdbca;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+:is([data-testid="stMetricValue"], [data-testid="stSliderThumbValue"], .st-key-overview) {
     font-variant-numeric: tabular-nums;
-    font-weight: 650;
 }
 
 [data-testid="stExpander"] summary {
-    min-height: 2.75rem;
-    font-weight: 600;
+    min-height: 44px;
 }
 
 [data-testid="stMain"] :is(p, summary) {
     overflow-wrap: anywhere;
 }
 
-[data-testid="stAppViewContainer"] :is(button, summary):focus-visible,
-[data-testid="stSelectbox"] div:has(> [role="combobox"]:focus-visible),
+[data-testid="stMain"] :is(a, summary, button):focus-visible,
 [data-testid="stSlider"]:focus-within [role="group"] {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-    border-radius: 6px;
+    outline: 2px solid #bcdbca;
+    outline-offset: 3px;
 }
 
-[data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {
-    flex-direction: column;
-    gap: 1rem;
-}
-
-[data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) > [data-testid="stColumn"] {
-    flex: 1 1 auto;
-    width: 100%;
-    min-width: 0;
-}
-
-/* Allow at least 13rem per card, plus the two gaps. */
-@container results (min-width: 42rem) {
-    [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {
-        flex-direction: row;
+@media (max-width: 780px) {
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 3.5rem;
     }
 
-    [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) > [data-testid="stColumn"] {
-        flex-basis: 0;
+    [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {
+        flex-direction: column;
+    }
+
+    [data-testid="stColumn"]:has([data-testid="stMetric"]) {
+        width: 100%;
+        flex: auto;
+    }
+
+    a.view-results {
+        width: 100%;
     }
 }

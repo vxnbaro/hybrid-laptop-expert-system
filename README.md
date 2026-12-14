@@ -22,7 +22,7 @@ Chạy ứng dụng trên cổng trống, ví dụ 8606.
 python -B -m streamlit run app.py --server.address=127.0.0.1 --server.port=8606 --server.headless=true --browser.gatherUsageStats=false
 ```
 
-Mở [giao diện cục bộ](http://127.0.0.1:8606). Chọn mục đích, ngân sách, trọng lượng tối đa và cường độ tác vụ ở thanh bên. Kết quả tự cập nhật. Mở **Giải thích kết quả** để xem từng bước. Dừng phiên của mình bằng Ctrl+C.
+Mở [giao diện cục bộ](http://127.0.0.1:8606). Chọn mục đích, ngân sách, trọng lượng tối đa và cường độ tác vụ trong khung **Tư vấn laptop nhanh**. Kết quả tự cập nhật. Chọn **Xem laptop phù hợp** để đến danh sách đề xuất hoặc **Giải thích** để xem từng bước. Dừng phiên của mình bằng Ctrl+C.
 
 ## Ba tình huống để trình diễn
 
