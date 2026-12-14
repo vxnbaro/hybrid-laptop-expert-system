@@ -71,5 +71,6 @@ Hai lệnh đầu lần lượt cho `rows=24 issues=0` và `24`. Bộ [kiểm th
 | P04 · Suy diễn tiến | [Inference Engine](src/inference_engine.pl) | [Luật, bộ nhớ làm việc và JSON API](docs/P04-Inference-Engine/01-Inference-Engine.md) |
 | P05 · Logic mờ | [Bộ mờ](src/fuzzy_suitability.py), [điều phối và xếp hạng](src/recommendation.py) | [81 luật mờ](docs/P05-Fuzzy-Logic/01-Fuzzy-Design.md) · [API Python](docs/P05-Fuzzy-Logic/02-Hybrid-Integration.md) |
 | P06 · Giao diện | [Ứng dụng](app.py) | [Demo](docs/P06-Application/01-Application.md) · [Giải thích](docs/P06-Application/02-Explanation-System.md) · [Kiểm thử](docs/P06-Application/03-Application-Validation.md) |
+| P07 · Kiểm chứng | [Hồi quy hệ thống](tests/test_system.py) | [Ma trận ca kiểm](docs/P07-Verification-Validation/01-Test-Cases.md) · [Kết quả](docs/P07-Verification-Validation/02-Test-Results.md) · [Đánh giá](docs/P07-Verification-Validation/03-System-Evaluation.md) · [Hồ sơ nghiệm thu](docs/P07-Verification-Validation/04-Final-Acceptance.md) |
 
 Các tài liệu theo giai đoạn ghi nhận trạng thái tại thời điểm kiểm chứng. Một số liên kết giáo trình VKU trỏ tới PDF bên ngoài repo. Ứng dụng không cần PDF để chạy.

@@ -23,7 +23,11 @@ def read_facts(path):
         raise ValueError("Expected SYN-001..SYN-024")
     for row in rows:
         for name in ("ram_gb", "ssd_gb", *RANGES):
-            row[name] = float(row[name]) if name in ("weight_kg", "battery_hours") else int(row[name])
+            value = row[name]
+            if name in ("weight_kg", "battery_hours"):
+                row[name] = float(value)
+            else:
+                row[name] = int(value.lstrip("0") or "0")
     return rows
 
 

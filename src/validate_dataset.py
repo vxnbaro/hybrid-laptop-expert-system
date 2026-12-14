@@ -50,9 +50,12 @@ def check_row(row, seen):
             if not re.fullmatch(pattern, value):
                 yield field, "invalid number"
                 continue
-            # Compare before float conversion can round an outlier onto a limit.
-            if not Decimal(str(low)) <= Decimal(value) <= Decimal(str(high)):
+            number = Decimal(value)
+            if not Decimal(str(low)) <= number <= Decimal(str(high)):
                 yield field, f"outside [{low}, {high}]"
+            elif kind is float and Decimal(str(float(number))) != number:
+                # Preserve the decimal value across conversion, including at user limits.
+                yield field, "loses precision as float"
 
     key = row["laptop_id"]
     if not re.fullmatch(r"SYN-[0-9]{3}", key) or key == "SYN-000":

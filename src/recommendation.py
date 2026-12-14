@@ -1,5 +1,6 @@
 """P04 JSON transport and P05 ranking. P04 owns all hard constraints."""
 import json
+from operator import eq, ge, le
 from pathlib import Path
 import subprocess
 
@@ -11,7 +12,7 @@ COMMAND = ["swipl", "-q", "-s", str(ENGINE), "-g", "infer_json", "-t", "halt"]
 
 
 SOFT = {"performance", "battery_hours"}
-# P03/P04 wire vocabulary. Never compare laptop specs to user thresholds here.
+# P03/P04 wire vocabulary. Check reported comparisons against the snapshot values.
 PURPOSES = {
     "van_phong": ("office", "r01", ["k005"], ["a1"]),
     "lap_trinh_ai": ("programming", "r02", ["k006", "k007"], ["a2"]),
@@ -32,6 +33,7 @@ COMPARISONS = {
     "gpu_type": ("r06", "eq", "required_gpu_type"),
     "srgb_pct": ("r06", "ge", "min_srgb_pct"),
 }
+OPERATORS = {"le": le, "ge": ge, "eq": eq}
 
 
 def normalized(value, scale, low, high, step):
@@ -126,8 +128,7 @@ def valid_profile(ctx, req, trace):
 def valid_row(row, status, values):
     if (not isinstance(row, dict) or set(row) != {"status", "fact", "trace", "reasons"}
             or row["status"] != status or not valid_fact(row["fact"])
-            or not isinstance(row["trace"], list) or not isinstance(row["reasons"], list)
-            or bool(row["reasons"]) != (status == "rejected")):
+            or not isinstance(row["trace"], list) or not isinstance(row["reasons"], list)):
         return False
     fact = row["fact"]
     evidence = {rule: [] for rule in LOCAL}
@@ -139,11 +140,14 @@ def valid_row(row, status, values):
             evidence[rule].append(dict(field=field, requirement=key, status="skipped"))
             continue
         item = dict(field=field, actual=fact[field], expected=values[key], op=op)
-        evidence[rule].append(dict(item, status="pass"))
-        failures[field] = dict(item, status="failed", rule=rule, sources=LOCAL[rule][2])
+        if OPERATORS[op](item["actual"], item["expected"]):
+            evidence[rule].append(dict(item, status="pass"))
+        else:
+            failures[field] = dict(item, status="failed", rule=rule, sources=LOCAL[rule][2])
 
-    # A failed comparison is evidence, never a firing. r05/r07 must each
-    # be accounted for even on a rejected row with an empty trace.
+    # Every failed comparison must be explained, including on rows with no firings.
+    if bool(failures) != (status == "rejected") or len(row["reasons"]) != len(failures):
+        return False
     failed = set()
     for reason in row["reasons"]:
         if not isinstance(reason, dict) or not isinstance(reason.get("field"), str):
@@ -153,7 +157,7 @@ def valid_row(row, status, values):
             return False
         failed.add(field)
     pending = [r for r, field in (("r05", "price_vnd"), ("r07", "weight_kg"))
-               if field not in failed]
+               if field not in failures]
     events = []
     for rule in pending + (["r06"] if status == "eligible" else []):
         flag, knowledge, sources = LOCAL[rule]
@@ -206,7 +210,11 @@ def integrate(data, request=None):
     scored, unscored = [], []
     for row in data["eligible"]:
         fact = row["fact"]
-        result = evaluate(fact, data["context"]["workload"])
+        performance = fact.get("performance")
+        if type(performance) in (int, float) and performance == PROFILES[fact["cpu"], fact["gpu"]]:
+            result = evaluate(fact, data["context"]["workload"])
+        else:
+            result = {"score": None, "error": "invalid_performance"}
         entry = dict(laptop_id=fact["laptop_id"], **result)
         if valid_number(result["score"], 0, 100):
             scored.append(entry)
