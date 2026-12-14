@@ -135,7 +135,7 @@ class InferenceTests(unittest.TestCase):
         expected = [sorted(k for k, r in CSV.items() if not reasons(r, p, b, w))
                     for p, b, w, _ in cases]
         goal = """
-        knowledge_p03:load_facts(F),
+        knowledge_base:load_facts(F),
         forall((member(P,[van_phong,lap_trinh_ai,gaming,do_hoa]),
                 member(B,[10,15.5,17,26,50]),member(W,[1,1.2,1.6,2.1,2.15,2.8]),
                 member(L,[light,medium,heavy])),
@@ -182,7 +182,7 @@ class InferenceTests(unittest.TestCase):
     def test_missing_and_unknown(self):
         run("""
         inference_engine:context_for(do_hoa,26,1.6,heavy,C),
-        knowledge_p03:load_facts(F),knowledge_p03:laptop_fact(F,"SYN-008",D),
+        knowledge_base:load_facts(F),knowledge_base:laptop_fact(F,"SYN-008",D),
         del_dict(srgb_pct,D,_,Missing),
         catch(inference_engine:infer_snapshot(C,[Missing],_),error(existence_error(laptop_field,srgb_pct),_),A=yes),
         A==yes,
@@ -196,13 +196,13 @@ class InferenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="P04 thử ") as tmp:
             src = Path(tmp)/"src"
             src.mkdir()
-            for name in ["inference_engine.pl", "knowledge_p03.pl", "read_facts.py", "validate_dataset.py"]:
+            for name in ["inference_engine.pl", "knowledge_base.pl", "read_facts.py", "validate_dataset.py"]:
                 shutil.copyfile(ROOT/"src"/name, src/name)
             data = Path(tmp)/"data"
             data.mkdir()
             csv_path = data/"laptops.csv"
             shutil.copyfile(ROOT/"data"/"laptops.csv", csv_path)
-            kb = src/"knowledge_p03.pl"
+            kb = src/"knowledge_base.pl"
             kb.write_text(kb.read_text(encoding="utf-8").replace("min_srgb_pct(95)", "min_srgb_pct(96)"),
                           encoding="utf-8")
             case = dict(DEFAULT, purpose="do_hoa", budget=15.5, max_weight=1.2)

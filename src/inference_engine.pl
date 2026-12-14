@@ -1,5 +1,5 @@
 :- module(inference_engine, [infer/5, infer_json/0]).
-:- use_module(knowledge_p03).
+:- use_module(knowledge_base).
 :- use_module(library(http/json)).
 :- use_module(library(readutil)).
 :- use_module(library(error)).

@@ -1,6 +1,6 @@
 # P04 · Suy diễn tiến
 
-[Module SWI-Prolog](../../src/inference_engine.pl) dùng trực tiếp [Knowledge Base P03](../../src/knowledge_p03.pl). Đầu ra là các máy đạt cấu hình và những máy bị loại kèm lý do. Thứ tự ID giúp đối chiếu các phiên.
+[Module SWI-Prolog](../../src/inference_engine.pl) dùng trực tiếp [Knowledge Base P03](../../src/knowledge_base.pl). Đầu ra là các máy đạt cấu hình và những máy bị loại kèm lý do. Thứ tự ID giúp đối chiếu các phiên.
 
 ## Căn cứ VKU
 

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-KB = ROOT / "src/knowledge_p03.pl"
+KB = ROOT / "src/knowledge_base.pl"
 CSV = ROOT / "data/laptops.csv"
 
 
@@ -47,8 +47,8 @@ class Facts(unittest.TestCase):
                       group(portability,_),group(performance,_),group(financial,_)],
             findall(K-V,(member(group(_,Slots),Groups),member(slot(K,V),Slots)),Pairs),
             length(Pairs,13),dict_create(D,laptop,Pairs),get_dict(laptop_id,D,Id)), Frames),
-        knowledge_p03:json_write_dict(current_output,F), nl,
-        knowledge_p03:json_write_dict(current_output,Frames,[width(0)])
+        knowledge_base:json_write_dict(current_output,F), nl,
+        knowledge_base:json_write_dict(current_output,Frames,[width(0)])
         """
         with tempfile.TemporaryDirectory(prefix="thử P03 ") as folder:
             output = query(goal, folder)
@@ -97,7 +97,7 @@ class Definitions(unittest.TestCase):
         mappings = json.loads(query("""
             set_stream(current_output,encoding(utf8)),
             findall([Label,Id,Profile],purpose_map(Id,Label,Profile),Rows),
-            knowledge_p03:json_write_dict(current_output,Rows)
+            knowledge_base:json_write_dict(current_output,Rows)
         """))
         self.assertEqual(mappings, [[label, key, profile] for (label, key), profile
                          in zip(purposes.items(), ["office","programming","design","gaming"], strict=True)])
@@ -141,7 +141,7 @@ class Definitions(unittest.TestCase):
         rows = json.loads(query("""
             set_stream(current_output,encoding(utf8)),
             findall([Level,Label,Value],workload_map(Level,Label,Value),Rows),
-            knowledge_p03:json_write_dict(current_output,Rows)
+            knowledge_base:json_write_dict(current_output,Rows)
         """))
         self.assertEqual(rows, [[level, label, value] for level, (label, value)
                                in zip(["light", "medium", "heavy"], expected.items(), strict=True)])

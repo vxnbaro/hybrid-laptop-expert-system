@@ -2,7 +2,7 @@
 
 ## Nạp và truy vấn
 
-Từ gốc repo, chạy `swipl -q -s src/knowledge_p03.pl`. Các truy vấn sau dùng cú pháp SWI-Prolog. Mỗi lượt nạp trả một danh sách tĩnh, có thể truyền lại cho mọi truy vấn trong cùng lượt.
+Từ gốc repo, chạy `swipl -q -s src/knowledge_base.pl`. Các truy vấn sau dùng cú pháp SWI-Prolog. Mỗi lượt nạp trả một danh sách tĩnh, có thể truyền lại cho mọi truy vấn trong cùng lượt.
 
 ```prolog
 ?- load_facts(F), length(F,N), laptop_frame(F,"SYN-014",X).
@@ -27,7 +27,7 @@ B = [min_ram_gb(16),min_ssd_gb(512),min_srgb_pct(95)]
 
 ## Hợp đồng dữ liệu
 
-[knowledge_p03.pl](../../src/knowledge_p03.pl) tìm [read_facts.py](../../src/read_facts.py) và [CSV](../../data/laptops.csv) theo vị trí module. Máy cần SWI-Prolog và lệnh python trong PATH. Mỗi load_facts/1 gọi Python một lần. Python đọc UTF-8 vào bộ nhớ, chạy validate của P02 trên cùng nội dung, kiểm bộ ID SYN-001…024 rồi gửi JSON qua stdout. Dùng load_facts(Path,Facts) với đường dẫn cụ thể để thử tệp khác. Đường dẫn tương đối do người gọi cung cấp tính từ thư mục làm việc.
+[knowledge_base.pl](../../src/knowledge_base.pl) tìm [read_facts.py](../../src/read_facts.py) và [CSV](../../data/laptops.csv) theo vị trí module. Máy cần SWI-Prolog và lệnh python trong PATH. Mỗi load_facts/1 gọi Python một lần. Python đọc UTF-8 vào bộ nhớ, chạy validate của P02 trên cùng nội dung, kiểm bộ ID SYN-001…024 rồi gửi JSON qua stdout. Dùng load_facts(Path,Facts) với đường dẫn cụ thể để thử tệp khác. Đường dẫn tương đối do người gọi cung cấp tính từ thư mục làm việc.
 
 Thiếu tệp, sai cấu trúc, thiếu trường, trùng ID, sai bộ ID hoặc vi phạm validator làm hỏng cả lượt nạp. Bắt lỗi bằng `catch(load_facts(Path,F),error(dataset_error(Path,M),_),writeln(M))`. Lỗi môi trường khởi chạy Python có thể phát sinh ngoại lệ hệ thống riêng. Đọc lại sau khi sửa nguồn. Cần cập nhật hợp đồng ID nếu mở rộng bộ mẫu.
 

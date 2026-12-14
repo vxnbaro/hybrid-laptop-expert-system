@@ -7,8 +7,8 @@ Ngày 14/12/2026, Windows, Python 3.12.10 và SWI-Prolog 10.1.13. Mốc đối c
 ```powershell
 python -B src/validate_dataset.py
 python -B -m unittest discover -s tests -v
-swipl -q -s src/knowledge_p03.pl -g "load_facts(F),length(F,N),writeln(N)" -t halt
-swipl -q -s src/knowledge_base.pl -g "use_module(src/knowledge_p03),load_facts(F),length(F,24),findall(I,laptop(I,_,_,_,_,_,_,_,_),L),length(L,12),production_rule(r04,A,B,_,_,_),writeln(A-B)" -t halt
+swipl -q -s src/knowledge_base.pl -g "load_facts(F),length(F,N),writeln(N)" -t halt
+swipl -q -s legacy/mvp/knowledge_base.pl -g "use_module(src/knowledge_base),load_facts(F),length(F,24),findall(I,laptop(I,_,_,_,_,_,_,_,_),L),length(L,12),production_rule(r04,A,B,_,_,_),writeln(A-B)" -t halt
 ```
 
 Trước R01, bốn lệnh trả 0 với 24 dòng hợp lệ, 11/11 bài đạt, 24 facts và hai tập 24/12 cùng tồn tại.
@@ -53,10 +53,10 @@ Lần thử đầu của FB01–08 dùng cú pháp dấu chấm trong mục tiê
 ## Hồi quy và kiểm thử khám phá
 
 - [P02](../P02-Knowledge-Acquisition/05-Knowledge-Validation.md) đạt 13/13 tập ID và 23/23 ca CLI. Ngân sách 40 triệu cho office, programming, gaming, design lần lượt ra 23, 18, 9, 13. Gaming với 16.999.999, 17.000.000, 18.500.000 và 20.000.000 VND ra 0, 1, 2, 3.
-- Chạy cùng mục tiêu dưới đây qua Python subprocess trên src/knowledge_base.pl và bản lấy bằng git show 6ebdad4:knowledge_base.pl vào tệp tạm. Hai tiến trình SWI trả 0 và đầu ra khớp từng byte. Mỗi tổ hợp đủ 12 ID l01–l12, tổng cộng 1.728 dòng.
+- Chạy cùng mục tiêu dưới đây qua Python subprocess trên legacy/mvp/knowledge_base.pl và bản lấy bằng git show 6ebdad4:knowledge_base.pl vào tệp tạm. Hai tiến trình SWI trả 0 và đầu ra khớp từng byte. Mỗi tổ hợp đủ 12 ID l01–l12, tổng cộng 1.728 dòng.
 
 ```powershell
-swipl -q -s src/knowledge_base.pl -g "forall((member(B,[10,26,50]),member(W,[1,1.6,2.8]),member(P,[van_phong,lap_trinh_ai,gaming,do_hoa]),member(T,[pho_thong,tam_trung,hieu_nang_cao,chuyen_nghiep])),run_query(B,W,P,T))" -t halt
+swipl -q -s legacy/mvp/knowledge_base.pl -g "forall((member(B,[10,26,50]),member(W,[1,1.6,2.8]),member(P,[van_phong,lap_trinh_ai,gaming,do_hoa]),member(T,[pho_thong,tam_trung,hieu_nang_cao,chuyen_nghiep])),run_query(B,W,P,T))" -t halt
 ```
 
 SHA-256 stdout thô qua subprocess của cả hai bản là `3712ce3f42841a3786e88e3cd18d35ccd250879ba1fe4b01785e5b821a1ef14b`. Mã lịch sử `b5f2a0934a80499de861da25ea7ab40db3d86d09322e8f2dd2d197edae7062af` chưa tái lập được. Kiểm tra đổi thứ tự xuất và định dạng số chưa xác định được nguyên nhân. Kết luận hồi quy dựa trên so sánh trực tiếp hai phiên bản cùng tham số.
