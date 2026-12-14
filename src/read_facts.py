@@ -6,7 +6,10 @@ import json
 import sys
 from pathlib import Path
 
-from validate_dataset import RANGES, validate
+if __package__:
+    from .validate_dataset import INVENTORY, RANGES, validate
+else:  # SWI-Prolog executes this file directly.
+    from validate_dataset import INVENTORY, RANGES, validate
 
 
 def read_facts(path):
@@ -16,7 +19,7 @@ def read_facts(path):
             raise ValueError(report.getvalue().strip())
     data.seek(0)
     rows = list(csv.DictReader(data, strict=True))
-    if {row["laptop_id"] for row in rows} != {f"SYN-{i:03d}" for i in range(1, 25)}:
+    if {row["laptop_id"] for row in rows} != INVENTORY:
         raise ValueError("Expected SYN-001..SYN-024")
     for row in rows:
         for name in ("ram_gb", "ssd_gb", *RANGES):

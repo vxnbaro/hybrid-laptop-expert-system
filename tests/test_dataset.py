@@ -1,6 +1,7 @@
 """Đối chứng độc lập cho dữ liệu demo P02. Chạy trực tiếp bằng Python."""
 import csv
 import io
+import json
 import subprocess
 import sys
 import unittest
@@ -14,6 +15,27 @@ with DATASET.open(encoding="utf-8-sig", newline="") as stream:
 
 
 class ValidatorCLI(unittest.TestCase):
+    def test_exact_decimal_limits(self):
+        for field, low, high, below, above in [
+                ("weight_kg", "0.9", "3", "0.89999999999999999", "3.0000000000000001"),
+                ("battery_hours", "2", "16", "1.99999999999999999", "16.000000000000001")]:
+            for value in (low, high, below, above):
+                with self.subTest(field=field, value=value):
+                    row = dict(ROWS[0], **{field: value})
+                    data = io.StringIO()
+                    csv.writer(data, lineterminator="\n").writerows([row.keys(), row.values()])
+                    if value in (low, high):
+                        self.check(data.getvalue(), 0, "rows=1 issues=0")
+                    else:
+                        self.check(data.getvalue(), 1, f"line 2 SYN-001 {field}:")
+
+    def test_package_loader(self):
+        # Direct invocation of this test file need not put the root on sys.path.
+        output = subprocess.check_output([sys.executable, "-B", "-m", "src.read_facts", str(DATASET)],
+                                         cwd=ROOT, timeout=30)
+        self.assertCountEqual([r["laptop_id"] for r in json.loads(output)],
+                              [f"SYN-{i:03d}" for i in range(1, 25)])
+
     def check(self, data, code, message, path="-"):
         proc = subprocess.run(
             [sys.executable, "-B", str(VALIDATOR), path],

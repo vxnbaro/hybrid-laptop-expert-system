@@ -51,6 +51,8 @@ Lệnh cuối in 24. Xem [biểu diễn tri thức](docs/P03-Knowledge-Represent
 
 ## Ứng dụng MVP
 
+> **Hồ sơ lịch sử** · Phần dưới ghi lại MVP 12 máy. Để xem mã tương ứng, dùng mốc Git `e7e14a7`. Để chạy hệ 24 máy hiện tại, xem mục P06 ở đầu trang.
+
 **Hybrid Laptop Expert System — MVP v1.0**
 
 **Cấu trúc hiện hành:** P02 đã nghiệm thu ngày 14/12/2026. Bộ dữ liệu synthetic 24 máy tại `data/laptops.csv` phục vụ các phase tiếp theo, chưa thay thế 12 facts của MVP. Các mô tả kết quả và môi trường nghiệm thu MVP bên dưới là hồ sơ lịch sử; đường dẫn đã cập nhật theo TASK-REFACTOR-01.

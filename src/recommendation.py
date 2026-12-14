@@ -3,14 +3,13 @@ import json
 from pathlib import Path
 import subprocess
 
-from .validate_dataset import CHOICES, FIELDS, PROFILES, RANGES
+from .validate_dataset import CHOICES, FIELDS, INVENTORY, PROFILES, RANGES
 from .fuzzy_suitability import TABLE, evaluate, valid_number
 
 ENGINE = Path(__file__).resolve().with_name("inference_engine.pl")
 COMMAND = ["swipl", "-q", "-s", str(ENGINE), "-g", "infer_json", "-t", "halt"]
 
 
-INVENTORY = {f"SYN-{i:03d}" for i in range(1, 25)}
 SOFT = {"performance", "battery_hours"}
 # P03/P04 wire vocabulary. Never compare laptop specs to user thresholds here.
 PURPOSES = {
@@ -235,7 +234,7 @@ def recommend(purpose, budget, max_weight, workload):
     try:
         request = dict(purpose=purpose, budget=budget, max_weight=max_weight, workload=workload)
         payload = json.dumps(request, allow_nan=False)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RecursionError):
         return {"status": "error", "error": "invalid_input"}
     try:
         proc = subprocess.run(COMMAND, cwd=ENGINE.parent, input=payload, timeout=45,

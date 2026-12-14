@@ -23,6 +23,15 @@ def direct(args):
 
 
 class HybridTests(unittest.TestCase):
+    def test_nested_invalid_request(self):
+        budget = None
+        for _ in range(3000):
+            budget = [budget]
+        with patch.object(subprocess, "run") as run:
+            result = api.recommend("gaming", budget, 2.15, "heavy")
+            self.assertEqual(result, {"status": "error", "error": "invalid_input"})
+            run.assert_not_called()
+
     def check_session(self, args):
         p04 = direct(args)
         with patch.object(api, "evaluate", wraps=api.evaluate) as spy:

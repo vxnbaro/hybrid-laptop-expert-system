@@ -1,9 +1,9 @@
 """Kiểm tra CSV demo P02 ở chế độ chỉ đọc. Dùng '-' để kiểm tra stdin."""
 import argparse
 import csv
-import math
 import re
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 DEFAULT = Path(__file__).resolve().parents[1] / "data" / "laptops.csv"
@@ -32,6 +32,8 @@ RANGES = {
     "performance": (int, 0, 100),
 }
 FIELDS = {"laptop_id", "model", *CHOICES, *RANGES}
+# P03 and P05 require a full snapshot. The P02 CLI also validates subsets.
+INVENTORY = frozenset(f"SYN-{i:03d}" for i in range(1, 25))
 
 
 def check_row(row, seen):
@@ -48,8 +50,8 @@ def check_row(row, seen):
             if not re.fullmatch(pattern, value):
                 yield field, "invalid number"
                 continue
-            number = float(value)
-            if not math.isfinite(number) or not low <= number <= high:
+            # Compare before float conversion can round an outlier onto a limit.
+            if not Decimal(str(low)) <= Decimal(value) <= Decimal(str(high)):
                 yield field, f"outside [{low}, {high}]"
 
     key = row["laptop_id"]
