@@ -1,5 +1,30 @@
 # Hệ chuyên gia lai tư vấn lựa chọn laptop
 
+## P04 · Suy diễn tiến bằng SWI-Prolog
+
+Chạy tại gốc dự án trong PowerShell. Lệnh đầu in số ứng viên mặc định (9). Lệnh sau xuất JSON gồm cả dữ kiện, vết suy diễn và lý do loại.
+
+```powershell
+swipl -q -s src/inference_engine.pl -g "infer(lap_trinh_ai,26,1.6,heavy,R),get_dict(eligible,R,E),length(E,N),writeln(N)" -t halt
+'{"purpose":"gaming","budget":17,"max_weight":2.15,"workload":"heavy"}' | swipl -q -s src/inference_engine.pl -g infer_json -t halt
+```
+
+Xem [thuật toán và API](docs/P04-Inference-Engine/01-Inference-Engine.md) và [kết quả kiểm thử](docs/P04-Inference-Engine/02-Inference-Validation.md).
+
+## P03 · Cơ sở tri thức cho dữ liệu giả lập
+
+[Module Prolog](src/knowledge_p03.pl) đọc 24 máy từ [CSV](data/laptops.csv) qua [cầu đọc Python](src/read_facts.py) dùng validator P02. Cần lệnh `python` và `swipl` trong PATH. Từ thư mục gốc, kiểm tra bằng PowerShell:
+
+```powershell
+python -B src/validate_dataset.py
+python -B -m unittest discover -s tests -v
+swipl -q -s src/knowledge_p03.pl -g "load_facts(F),length(F,N),writeln(N)" -t halt
+```
+
+Lệnh cuối in 24. Xem [biểu diễn tri thức](docs/P03-Knowledge-Representation/01-Knowledge-Representation.md), [truy vấn và ma trận K001–K015](docs/P03-Knowledge-Representation/02-Knowledge-Base.md) và [kiểm chứng](docs/P03-Knowledge-Representation/03-Knowledge-Validation.md).
+
+## Ứng dụng MVP
+
 **Hybrid Laptop Expert System — MVP v1.0**
 
 **Cấu trúc hiện hành:** P02 đã nghiệm thu ngày 14/12/2026. Bộ dữ liệu synthetic 24 máy tại `data/laptops.csv` phục vụ các phase tiếp theo, chưa thay thế 12 facts của MVP. Các mô tả kết quả và môi trường nghiệm thu MVP bên dưới là hồ sơ lịch sử; đường dẫn đã cập nhật theo TASK-REFACTOR-01.
@@ -200,7 +225,9 @@ Khi server báo lắng nghe, mở <http://127.0.0.1:8502> và giữ PowerShell p
 | Mục đích chính | Văn phòng/Học tập, Lập trình/AI, Đồ họa/Dựng phim, Gaming | Lập trình/AI |
 | Ngân sách tối đa | 10–50 triệu đồng; bước 0.5 | 26.0 triệu |
 | Trọng lượng tối đa | 1.0–2.8 kg; bước 0.05 | 1.60 kg |
-| Cường độ tác vụ | 1–10; bước 0.5 | 8.0 |
+| Cường độ tác vụ | Nhẹ / Vừa / Nặng | Nặng |
+
+Giao diện D18 dùng ba lựa chọn thay thanh trượt. Fuzzy MVP vẫn nhận giá trị đại diện 3.0 / 5.5 / 8.0 tương ứng; không đổi luật và hàm thuộc. Các giá trị workload dạng số trong hồ sơ kiểm thử lịch sử là đầu vào nội bộ.
 
 **Fuzzy Score** là điểm cấu hình giải mờ trên thang 0–100, không phải xác suất, độ chính xác hay điểm chất lượng của từng laptop. Điểm được làm tròn trước khi nội suy mức thuộc ở bốn phân khúc: `pho_thong`, `tam_trung`, `hieu_nang_cao`, `chuyen_nghiep`. Hệ thống chọn tier có mức thuộc cao nhất sau làm tròn. Các mức thuộc không phải xác suất và không cần cộng thành 1.
 
@@ -208,7 +235,7 @@ Khi server báo lắng nghe, mở <http://127.0.0.1:8502> và giữ PowerShell p
 
 ## 7. Kịch bản demo ngắn
 
-Dùng các ca đã PASS; điểm dưới đây là kết quả lịch sử, không phải phép đo mới.
+Dùng các ca đã PASS trước D18; điểm dưới đây là kết quả lịch sử, không phải phép đo mới. Khi thao tác trên giao diện hiện hành, chọn Nhẹ thay workload 3 hoặc Nặng thay workload 8.
 
 | Demo | Mục đích / ngân sách / kg / workload | Score / tier | Kết quả và nội dung minh họa |
 |---|---|---|---|

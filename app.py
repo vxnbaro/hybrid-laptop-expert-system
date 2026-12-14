@@ -13,6 +13,9 @@ PURPOSE_MAP = {
     "Chơi game (Gaming)": "gaming",
 }
 
+# D18: representative values within the existing fuzzy membership functions.
+WORKLOAD_MAP = {"Nhẹ": 3.0, "Vừa": 5.5, "Nặng": 8.0}
+
 TIER_LABELS = {
     "pho_thong": "Phổ thông",
     "tam_trung": "Tầm trung",
@@ -84,7 +87,8 @@ with st.sidebar:
     purpose_label = st.selectbox("Mục đích chính", list(PURPOSE_MAP.keys()), index=1)
     budget = st.slider("Ngân sách tối đa (triệu VNĐ)", 10.0, 50.0, 26.0, 0.5)
     portability = st.slider("Trọng lượng tối đa (kg)", 1.0, 2.8, 1.6, 0.05)
-    workload = st.slider("Cường độ tác vụ (1: Nhẹ - 10: Rất nặng)", 1.0, 10.0, 8.0, 0.5)
+    workload_label = st.selectbox("Cường độ tác vụ", list(WORKLOAD_MAP.keys()), index=2)
+    workload = WORKLOAD_MAP[workload_label]
 
 fuzzy_res = evaluate_fuzzy(budget, portability, workload)
 purpose_atom = PURPOSE_MAP[purpose_label]
