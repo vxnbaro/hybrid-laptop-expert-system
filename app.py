@@ -1,4 +1,6 @@
 """Giao diện P06. Mọi kết luận và thứ hạng do API P05 cung cấp."""
+from pathlib import Path
+
 import streamlit as st
 
 from src.recommendation import recommend
@@ -168,6 +170,7 @@ def show_result(result):
 
 
 st.set_page_config(page_title="Tư vấn laptop", page_icon=":material/laptop:", layout="wide")
+st.html(Path(__file__).resolve().parent / "assets" / "style.css")
 with st.sidebar:
     st.header("Nhu cầu sử dụng")
     purpose_label = st.selectbox("Mục đích chính", list(PURPOSE_MAP.keys()), index=1)
