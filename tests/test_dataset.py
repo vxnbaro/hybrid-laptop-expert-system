@@ -6,15 +6,17 @@ import sys
 import unittest
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-with (HERE / "laptops.csv").open(encoding="utf-8-sig", newline="") as stream:
+ROOT = Path(__file__).resolve().parents[1]
+DATASET = ROOT / "data" / "laptops.csv"
+VALIDATOR = ROOT / "src" / "validate_dataset.py"
+with DATASET.open(encoding="utf-8-sig", newline="") as stream:
     ROWS = list(csv.DictReader(stream))
 
 
 class ValidatorCLI(unittest.TestCase):
     def check(self, data, code, message, path="-"):
         proc = subprocess.run(
-            [sys.executable, "-B", str(HERE / "validate_dataset.py"), path],
+            [sys.executable, "-B", str(VALIDATOR), path],
             input=data, text=True, capture_output=True, check=False,
         )
         self.assertEqual(proc.returncode, code, proc.stdout + proc.stderr)
@@ -48,7 +50,7 @@ class ValidatorCLI(unittest.TestCase):
                 data = io.StringIO()
                 csv.writer(data, lineterminator="\n").writerows(records)
                 self.check(data.getvalue(), code, message)
-        self.check("", 2, "file:", str(HERE / "laptops.csv" / "missing"))
+        self.check("", 2, "file:", str(DATASET / "missing"))
 
 
 class DemoCoverage(unittest.TestCase):

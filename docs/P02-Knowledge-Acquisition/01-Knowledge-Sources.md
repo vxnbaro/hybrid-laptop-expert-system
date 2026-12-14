@@ -34,7 +34,7 @@ Các thông số trên hỗ trợ lựa chọn tình huống. Việc xác nhận
 | BR1 | Chủ đồ án, TASK-P02, mục Demo scope | Một mục đích chính, giá tối đa theo VND, lọc trước, ba sở thích mờ và tối đa ba gợi ý có giải thích. |
 | BR2 | Chủ đồ án, TASK-P02, mục Assignment và Synthetic dataset requirements | Dùng cấu hình hư cấu, gắn nhãn SYNTHETIC, lưu riêng với dữ kiện MVP. |
 | A1–A4 | Nhóm thiết kế, [ma trận bốn tình huống](02-Domain-Knowledge.md) | Ngưỡng lọc phục vụ demo. Nguồn SW1–SW4 cung cấp mốc tham khảo cho RAM và loại tác vụ. |
-| A5 | Nhóm thiết kế, [quy ước tạo dữ liệu](04-Laptop-Dataset/Data-Dictionary.md) | Toàn bộ tên, miền giá trị, cặp CPU/GPU, điểm, cân nặng, thời lượng và giá được gán thủ công để tạo ca đối chứng. |
+| A5 | Nhóm thiết kế, [quy ước tạo dữ liệu](04-Data-Dictionary.md) | Toàn bộ tên, miền giá trị, cặp CPU/GPU, điểm, cân nặng, thời lượng và giá được gán thủ công để tạo ca đối chứng. |
 | A6 | Nhóm thiết kế, [sở thích tương đối](03-Knowledge-Classification.md) | Giả thuyết về hướng ưu tiên khi chỉ thay đổi một tiêu chí. Cần kiểm tra khi triển khai logic mờ. |
 
 Dữ liệu tổng hợp có thể kiểm tra về tính nhất quán. Các ngưỡng và ưu tiên đang ở mức giả định học thuật, chưa qua đánh giá của chuyên gia phần cứng.

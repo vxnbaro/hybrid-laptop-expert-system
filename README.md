@@ -2,6 +2,8 @@
 
 **Hybrid Laptop Expert System — MVP v1.0**
 
+**Cấu trúc hiện hành:** P02 đã nghiệm thu ngày 14/12/2026. Bộ dữ liệu synthetic 24 máy tại `data/laptops.csv` phục vụ các phase tiếp theo, chưa thay thế 12 facts của MVP. Các mô tả kết quả và môi trường nghiệm thu MVP bên dưới là hồ sơ lịch sử; đường dẫn đã cập nhật theo TASK-REFACTOR-01.
+
 Ứng dụng kết hợp logic mờ để xác định phân khúc cấu hình phù hợp với nhu cầu và luật chuyên gia để phân loại laptop. Người dùng thấy cả **vì sao một mẫu máy được đề xuất** và **vì sao một mẫu khác bị loại**.
 
 MVP v1.0 đã được người dùng chấp nhận về chức năng ngày **11 tháng 12 năm 2026 (2026-12-11)**. Gói 01–03 đã nghiệm thu; Gói 04 đang thực hiện Nhóm 02 để áp dụng tài liệu. Nhóm 01 đã nghiệm thu; Nhóm 02 chưa nghiệm thu.
@@ -44,21 +46,32 @@ Prolog kiểm tra mục đích, ngân sách, trọng lượng, phần cứng và
 
 ## 3. Cấu trúc project
 
-Workspace: `D:\Hệ chuyên gia\hybrid-laptop-expert-system`.
+Chạy từ thư mục gốc của repository.
 
-| File tại thư mục gốc | Vai trò |
+| File hoặc thư mục | Vai trò |
 |---|---|
 | `app.py` — 148 dòng | Streamlit, điều phối Fuzzy–Prolog, phân tích đầu ra và hiển thị giải thích. |
-| `knowledge_base.pl` — 130 dòng | 12 facts `laptop/9` (`l01`–`l12`), luật suy diễn và xuất `RESULT`/`REJECT`. |
-| `fuzzy_module.py` — 75 dòng | Ba đầu vào, một đầu ra, chín luật mờ, bốn phân khúc. |
+| `src/knowledge_base.pl` — 130 dòng | 12 facts `laptop/9` (`l01`–`l12`), luật suy diễn và xuất `RESULT`/`REJECT`. |
+| `src/fuzzy_module.py` — 75 dòng | Ba đầu vào, một đầu ra, chín luật mờ, bốn phân khúc. |
+| `src/validate_dataset.py` | Validator chỉ đọc dữ liệu P02. |
+| `data/laptops.csv` | 24 cấu hình synthetic đã nghiệm thu P02. |
+| `tests/test_dataset.py` | Kiểm thử P02, độc lập với ứng dụng MVP. |
 | `requirements.txt` — 5 dòng | Khai báo các gói Python. |
-| `README.md`, `TEST_REPORT.md`, `project_context_handoff.md` | Hướng dẫn sử dụng, báo cáo kiểm thử và bàn giao; áp dụng trong Gói 04/Nhóm 02, chưa nghiệm thu Nhóm 02. |
+| `docs/P02-Knowledge-Acquisition/` | Năm tài liệu tri thức, từ điển và kiểm chứng P02. |
+| `docs/history/` | TEST_REPORT.md và project_context_handoff.md nguyên bản; các đường dẫn cũ bên trong phản ánh thời điểm nghiệm thu MVP. |
+
+Kiểm chứng dataset từ gốc repository (Python standard library):
+
+```powershell
+python -B src/validate_dataset.py
+python -B -m unittest discover -s tests -v
+```
 
 ## 4. Môi trường và cài đặt
 
 **Máy đã nghiệm thu:** Windows, Python **3.14.2**, SWI-Prolog **11.0.0** có lệnh `swipl` trong PATH; đã có `streamlit`, `scikit-fuzzy`, `numpy`, `scipy`, `networkx`. Không cần cài lại gói, nâng cấp Python, khởi tạo virtual environment hoặc dùng VS Code/Cline để demo.
 
-**Máy mới:** Chuẩn bị Python và SWI-Prolog, ưu tiên đối chiếu phiên bản với máy đã nghiệm thu. Đảm bảo `python` và `swipl` gọi được từ Windows PowerShell và sao chép đủ bốn file chính vào cùng thư mục. Từ thư mục project, dùng hướng dẫn cài dưới đây **chỉ khi được phép cài đặt trên máy mới**:
+**Máy mới:** Chuẩn bị Python và SWI-Prolog, ưu tiên đối chiếu phiên bản với máy đã nghiệm thu. Đảm bảo `python` và `swipl` gọi được từ Windows PowerShell và giữ nguyên cấu trúc repository khi sao chép. Từ thư mục project, dùng hướng dẫn cài dưới đây **chỉ khi được phép cài đặt trên máy mới**:
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -70,7 +83,7 @@ Các gói chưa ghim phiên bản; không bảo đảm máy mới tương thích
 
 **A. Streamlit đang chạy:** Chỉ mở <http://127.0.0.1:8502> và xác nhận tiêu đề **Hệ chuyên gia lai tư vấn lựa chọn laptop**. Không mở thêm tiến trình.
 
-**B. Streamlit chưa chạy:** Mở **Windows PowerShell độc lập**. Khối dưới đây kiểm tra thư mục, bốn file, Python **3.14.2**, SWI-Prolog **11.0.0**, khả năng tìm thấy các gói và cổng 8502. Đối chiếu phiên bản với baseline không có nghĩa mọi phiên bản khác đều lỗi. Nếu cổng bận, xác định ứng dụng hiện tại trong trình duyệt. Nếu không xác định được, báo người vận hành; không tự dừng tiến trình, giải phóng cổng, sửa PATH, cài package, đổi sang 8501 hoặc tác động CHURN AI.
+**B. Streamlit chưa chạy:** Mở **Windows PowerShell độc lập tại thư mục gốc repository**. Khối dưới đây kiểm tra thư mục, các file cần thiết, Python **3.14.2**, SWI-Prolog **11.0.0**, khả năng tìm thấy các gói và cổng 8502. Đối chiếu phiên bản với baseline không có nghĩa mọi phiên bản khác đều lỗi. Nếu cổng bận, xác định ứng dụng hiện tại trong trình duyệt. Nếu không xác định được, báo người vận hành; không tự dừng tiến trình, giải phóng cổng, sửa PATH, cài package, đổi sang 8501 hoặc tác động CHURN AI.
 
 Khối tiền kiểm sử dụng ASCII here-string truyền mã Python qua stdin để tránh rủi ro truyền dấu nháy lồng nhau qua đối số native trên Windows PowerShell 5.1.
 
@@ -84,7 +97,7 @@ Lệnh khởi chạy Streamlit đã có bằng chứng thực thi lịch sử.
 & {
     $ErrorActionPreference = 'Stop'
 
-    $root = 'D:\Hệ chuyên gia\hybrid-laptop-expert-system'
+    $root = (Get-Location).ProviderPath
 
     if (-not (Test-Path -LiteralPath $root -PathType Container)) {
         Write-Output "BLOCKED: Khong tim thay workspace $root"
@@ -99,7 +112,7 @@ Lệnh khởi chạy Streamlit đã có bằng chứng thực thi lịch sử.
             return
         }
 
-        foreach ($name in 'app.py','knowledge_base.pl','fuzzy_module.py','requirements.txt') {
+        foreach ($name in 'app.py','src/knowledge_base.pl','src/fuzzy_module.py','src/__init__.py','requirements.txt') {
             $path = Join-Path $root $name
 
             if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
@@ -229,4 +242,4 @@ Demo bổ sung: **FQG01** (Gaming, `l10`), **FQG02** (Đồ họa, `l08`), **FQG
 | `fuzzy_module.py` | `c28a09a7bf38121d19b5b71e08b41701ae0b778ec53d0c5ef34626d3f825a867` |
 | `requirements.txt` | `46ff4a7f58b1684cc53fc621f6e34a6981b109d7db098d3f5c4518f400d24f9c` |
 
-Xem [TEST_REPORT.md](TEST_REPORT.md) để đọc 15 ca đầy đủ, bằng chứng bao phủ và Issue Register.
+Xem [TEST_REPORT.md](docs/history/TEST_REPORT.md) để đọc 15 ca đầy đủ, bằng chứng bao phủ và Issue Register.

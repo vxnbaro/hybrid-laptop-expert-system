@@ -1,6 +1,6 @@
 # P02.05 · Báo cáo kiểm chứng
 
-**READY_FOR_REVIEW · 14/12/2026** · Python 3.12.10 trên Windows. Đối tượng kiểm tra là [24 cấu hình tổng hợp](04-Laptop-Dataset/laptops.csv), [15 mục tri thức](03-Knowledge-Classification.md) và các ca đối chứng P02.
+**READY_FOR_REVIEW · 14/12/2026 (trạng thái lúc bàn giao)** · Python 3.12.10 trên Windows. Đối tượng kiểm tra là [24 cấu hình tổng hợp](../../data/laptops.csv), [15 mục tri thức](03-Knowledge-Classification.md) và các ca đối chứng P02. P02 đã được nghiệm thu theo D13; đường dẫn được cập nhật khi tái tổ chức repository.
 
 ## Kết quả theo công việc
 
@@ -17,7 +17,7 @@ Tại trần 40.000.000 VND, mọi giá trong mẫu đều nằm trong ngân sá
 
 ## Ca đối chứng ở ngân sách cụ thể
 
-Các ID dưới đây được xác định trước khi chạy thử. [test_dataset.py](04-Laptop-Dataset/test_dataset.py) dùng CSV trực tiếp để đối chiếu từng tập ID. Thứ tự liệt kê theo ID. Đây là tập ứng viên đầu vào của bước mờ về sau.
+Các ID dưới đây được xác định trước khi chạy thử. [test_dataset.py](../../tests/test_dataset.py) dùng CSV trực tiếp để đối chiếu từng tập ID. Thứ tự liệt kê theo ID. Đây là tập ứng viên đầu vào của bước mờ về sau.
 
 | Mục đích | Ngân sách VND | ID kỳ vọng | Quan sát và kiểm chứng |
 |---|---:|---|---|
@@ -38,8 +38,8 @@ Các ID dưới đây được xác định trước khi chạy thử. [test_dat
 ## Chạy lại từ thư mục gốc
 
 ```powershell
-python -B docs/P02-Knowledge-Acquisition/04-Laptop-Dataset/validate_dataset.py
-python -B docs/P02-Knowledge-Acquisition/04-Laptop-Dataset/test_dataset.py
+python -B src/validate_dataset.py
+python -B tests/test_dataset.py
 ```
 
 Lệnh thứ nhất trả `rows=24 issues=0`, exit **0**. Lệnh thứ hai trả `Ran 4 tests`, `OK`, exit **0**. Bốn bài gồm kiểm kê, đối chiếu ID trên 13 tình huống, so sánh một cặp máy và thử CLI trên 23 ca có kiểm soát. Các kỳ vọng nằm trong tệp kiểm thử trước khi gọi CLI. Tập dữ liệu gốc chỉ được đọc.
@@ -64,7 +64,7 @@ Với dữ liệu sai, bài thử kiểm tra thêm thông báo chứa dòng, ID 
 | Hạng mục | Kết quả | Bằng chứng |
 |---|---|---|
 | KV01 · Nguồn | PASS trong phạm vi trích dẫn | [VK1–VK5 và SW1–SW4](01-Knowledge-Sources.md) có chương/trang hoặc liên kết, ngày truy cập, phạm vi phần mềm và thông số đối chiếu. |
-| KV02 · Nhất quán | PASS | 24 hàng khớp 7 cặp CPU/GPU, loại GPU và điểm mô phỏng. Đã đối chiếu khoảng giá, kg, giờ pin theo bốn họ máy với [A5](04-Laptop-Dataset/Data-Dictionary.md). |
+| KV02 · Nhất quán | PASS | 24 hàng khớp 7 cặp CPU/GPU, loại GPU và điểm mô phỏng. Đã đối chiếu khoảng giá, kg, giờ pin theo bốn họ máy với [A5](04-Data-Dictionary.md). |
 | KV03 · Đầy đủ | PASS | 24 × 13 ô có giá trị. Bốn nhóm có ứng viên. Các ca ngân sách bao phủ 0, 1, 2, 3 và trên 3 máy. |
 | KV04 · Trùng lặp | PASS | 24 ID, 24 tên và 24 cấu hình khác nhau khi bỏ ID, tên, giá. |
 | KV05 · Liên quan | PASS | HW01–HW10 phục vụ hồ sơ hiệu năng, điều kiện cứng hoặc sở thích của bốn tác vụ. |
@@ -73,4 +73,4 @@ Với dữ liệu sai, bài thử kiểm tra thêm thông báo chứa dòng, ID 
 
 **Giới hạn và quyết định tiếp theo.** Chuyên gia phần cứng chưa thẩm định ngưỡng A1–A4. Mô hình một chỉ số hiệu năng, GPU rời cho gaming và sRGB 95% cho thiết kế là các giả định cần xem xét khi duyệt P02. Điểm hiệu năng áp dụng chung cho bốn nhóm, chưa mô tả khác biệt giữa tốc độ biên dịch và tốc độ dựng hình. Mọi giá và số giờ pin chỉ phục vụ demo. Trạng thái kiểm thử suy diễn, giải mờ và xếp hạng là NOT_TESTED, thuộc các phase sau.
 
-**Bàn giao P03.** Dùng CSV và từ điển làm đầu vào cho facts và frames. Dùng ma trận, danh mục K và các ca ID để kiểm tra biểu diễn điều kiện, quan hệ và kết luận. Chờ Codex review P02 và giao nhiệm vụ tiếp theo.
+**Bàn giao P03.** Dùng CSV và từ điển làm đầu vào cho facts và frames. Dùng ma trận, danh mục K và các ca ID để kiểm tra biểu diễn điều kiện, quan hệ và kết luận. P03 chỉ bắt đầu khi ChatGPT giao nhiệm vụ cho Codex theo phân vai hiện hành.

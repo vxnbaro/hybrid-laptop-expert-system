@@ -2,9 +2,9 @@ import subprocess
 from math import isfinite
 from pathlib import Path
 import streamlit as st
-from fuzzy_module import evaluate_fuzzy
+from src.fuzzy_module import evaluate_fuzzy
 
-KB_PATH = Path(__file__).parent / "knowledge_base.pl"
+KB_PATH = Path(__file__).resolve().parent / "src" / "knowledge_base.pl"
 
 PURPOSE_MAP = {
     "Văn phòng / Học tập": "van_phong",

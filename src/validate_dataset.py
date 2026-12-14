@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-DEFAULT = Path(__file__).with_name("laptops.csv")
+DEFAULT = Path(__file__).resolve().parents[1] / "data" / "laptops.csv"
 PROFILES = {
     ("SimC2", "SimI2"): 25,
     ("SimC4", "SimI4"): 45,

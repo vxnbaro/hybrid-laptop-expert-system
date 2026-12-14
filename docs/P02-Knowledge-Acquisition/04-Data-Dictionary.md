@@ -1,6 +1,6 @@
 # Từ điển dữ liệu · 24 laptop giả lập
 
-[laptops.csv](laptops.csv) dùng UTF-8, dấu phẩy phân cột, dấu chấm thập phân và một hàng tiêu đề. Mỗi dòng là một cấu hình độc lập. Tất cả 13 trường đều bắt buộc. Giá, thời lượng, độ phủ màu và hiệu năng đều do nhóm mô phỏng theo [BR2 và A5](../01-Knowledge-Sources.md).
+[laptops.csv](../../data/laptops.csv) dùng UTF-8, dấu phẩy phân cột, dấu chấm thập phân và một hàng tiêu đề. Mỗi dòng là một cấu hình độc lập. Tất cả 13 trường đều bắt buộc. Giá, thời lượng, độ phủ màu và hiệu năng đều do nhóm mô phỏng theo [BR2 và A5](01-Knowledge-Sources.md).
 
 ## Quy ước kiểm tra
 
@@ -28,7 +28,7 @@ Các khoảng gồm cả hai đầu. Thiếu cột, trùng tên cột, cột l�
 2. Chọn một cặp CPU/GPU trong bảng A5. Hậu tố mã là ký hiệu nội bộ. Nhóm SimI ứng với integrated và SimD ứng với dedicated. Gán trực tiếp điểm của hồ sơ. 0 và 100 là hai đầu thang từ thấp đến cao. Chênh lệch điểm chỉ biểu thị thứ tự tương đối, không quy đổi ra tốc độ thực tế.
 3. Chọn RAM, SSD và màn hình để có máy sát ngưỡng từng công việc. So sánh 005 với 006 về SSD, 013 với 014 về RAM, 015 với 008 về sRGB. Các cặp này minh họa ngưỡng khi kiểm tra riêng từng điều kiện.
 4. Gán khối lượng và thời lượng theo dạng thân máy. Mọi giá trị pin cùng giả định đọc tài liệu và duyệt web qua Wi-Fi, độ sáng 50%. Thời lượng chơi game là tình huống khác. Giá và số giờ là lựa chọn của người dựng mẫu.
-5. Đối chiếu từng dòng với các bảng dưới đây và kiểm tra các ca biên trong [báo cáo](../05-Knowledge-Validation.md). CSV là bản gốc của 24 mẫu cố định. Quy trình thủ công cho phép kiểm tra lại từng lựa chọn.
+5. Đối chiếu từng dòng với các bảng dưới đây và kiểm tra các ca biên trong [báo cáo](05-Knowledge-Validation.md). CSV là bản gốc của 24 mẫu cố định. Quy trình thủ công cho phép kiểm tra lại từng lựa chọn.
 
 | ID rút gọn | Họ máy và chủ đích | Giá (triệu VND) | Khối lượng (kg) | Pin (giờ) |
 |---|---|---|---|---|
